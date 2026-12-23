@@ -1,0 +1,16 @@
+[[decision]]
+id = "theme-styles-expanded-allowlist"
+rule = "Theme files may set check-shape, check-size, heading-font, heading-weight, base-size, line-height and content-width; a print section of tokens and styles compiled inside @media print; ::marker; and the expanded allowlisted style properties. Selectors may name .vd-task, .vd-check and [data-checked]. Values stay parsed and rebuilt. position, z-index, transform, visibility, pointer-events, cursor, display:none on real content, url() and attr() stay blocked. Markdown task lists render as li.vd-task plus a decorative .vd-check span, never a form input."
+why = "Printable pages need a playful look without letting documents supply CSS. Expanding the theme allowlist keeps the security model and lets a built-in theme restyle checks, tables and cards."
+decided_by = "agent"
+explain = "A theme can round cards, tint table headers and draw circular checks. It still cannot hide text, load URLs or restyle the viewer toolbar."
+impact = "medium"
+test = "tests/theme-styles.test.js::accepts the new bounded style properties and a print section"
+examples = [
+  { chosen = "{ \"check-shape\": \"circle\", \"styles\": { \".vd-check\": { \"border-radius\": \"999px\" } } }" },
+]
+
+[[decision.rejected]]
+value = "sample-only-viewer-css"
+why = "Hard-code the printable look in viewer CSS. Faster, but it changes every document and skips the theme allowlist."
+patch = "theme-styles-expanded-allowlist.sample-only-viewer-css.patch"

@@ -91,7 +91,8 @@ async function waitJson(url, tries = 40) {
   throw new Error('chrome debugging endpoint did not start');
 }
 
-async function withChromePage(htmlPath, fn) {
+async function withChromePage(htmlPath, fn, opts = {}) {
+  const waitForMermaid = opts.waitForMermaid !== false;
   const port = await freePort();
   const dir = mkdtempSync(join(tmpdir(), 'vdocmd-chrome-'));
   const chrome = spawn(CHROME, [
@@ -133,7 +134,7 @@ async function withChromePage(htmlPath, fn) {
     while (Date.now() - started < 20000) {
       const ready = await send('Runtime.evaluate', { expression: 'document.documentElement.getAttribute("data-vd-ready")', returnByValue: true }, sessionId);
       const svg = await send('Runtime.evaluate', { expression: '!!document.querySelector(".vd-mermaid svg, .vd-mermaid-svg svg")', returnByValue: true }, sessionId);
-      if (ready.result.value === 'true' && svg.result.value) break;
+      if (ready.result.value === 'true' && (!waitForMermaid || svg.result.value)) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     const result = await fn({ send, sessionId });
@@ -176,6 +177,38 @@ describe.skipIf(!CHROME)('headless Chromium print-to-PDF', () => {
     expect(pages['road-trip'].pages).toBe(2);
     expect(pages['road-trip'].width).toBeLessThan(630);
   });
+
+  it('keeps dark theme colors when printing by default, and Ink-saver switches to light', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vdocmd-dark-print-'));
+    const src = join(dir, 'dark-print.vdocmd');
+    writeFileSync(src, '---\ntheme: dark\nprint:\n  theme: keep\n---\n\n# Night notes\n\nDark paper by default.\n');
+    const html = await renderToTemp(src);
+    const measured = await withChromePage(html, async ({ send, sessionId }) => {
+      await send('Emulation.setEmulatedMedia', { media: 'print' }, sessionId);
+      const read = async () => {
+        const r = await send('Runtime.evaluate', {
+          expression: `(() => {
+            const bg = getComputedStyle(document.body).backgroundColor;
+            const theme = document.documentElement.getAttribute('data-vd-print-theme');
+            return { bg, theme };
+          })()`,
+          returnByValue: true,
+        }, sessionId);
+        return r.result.value;
+      };
+      const kept = await read();
+      await send('Runtime.evaluate', {
+        expression: `document.documentElement.setAttribute('data-vd-print-theme', 'light')`,
+      }, sessionId);
+      const saved = await read();
+      return { kept, saved };
+    }, { waitForMermaid: false });
+    expect(measured.kept.theme).toBe('keep');
+    const dark = measured.kept.bg.match(/\d+/g).map(Number);
+    expect(dark[0] + dark[1] + dark[2]).toBeLessThan(120);
+    const light = measured.saved.bg.match(/\d+/g).map(Number);
+    expect(light[0] + light[1] + light[2]).toBeGreaterThan(700);
+  }, 60000);
 
   it('keeps a wide and tall Mermaid diagram inside the printed page', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'vdocmd-mmd-'));

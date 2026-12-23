@@ -53,6 +53,19 @@
   --vd-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 18px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
+[data-vd-theme="playful"] {
+  --vd-bg: #fff7fb; --vd-surface: #ffffff; --vd-surface-2: #ffe8f2;
+  --vd-text: #3b2a36; --vd-muted: #7a5d6c; --vd-border: #f0c9da;
+  --vd-accent: #ab296a; --vd-accent-soft: #ffe0ef; --vd-on-accent: #ffffff;
+  --vd-info: #0b6bcb; --vd-info-bg: #e7f2ff;
+  --vd-tip: #7a3fb0; --vd-tip-bg: #f4e9ff;
+  --vd-success: #196e3d; --vd-success-bg: #e5f7ec;
+  --vd-warning: #9a5b00; --vd-warning-bg: #fff3d6;
+  --vd-danger: #c4202c; --vd-danger-bg: #fdecee;
+  --vd-neutral: #7a5d6c; --vd-neutral-bg: #f8eaf1;
+  --vd-shadow: 0 6px 18px rgba(214, 51, 132, .08);
+  color-scheme: light;
+}
 
 
 
@@ -98,6 +111,20 @@
   --vd-danger: #eb8c84; --vd-danger-bg: #322628;
   --vd-neutral: #c9b8a6; --vd-neutral-bg: #2d2d2e;
   --vd-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 18px rgba(0, 0, 0, .3);
+  color-scheme: dark;
+}
+:root[data-vd-scheme="dark"] [data-vd-theme="playful"],
+:root[data-vd-scheme="dark"][data-vd-theme="playful"] {
+  --vd-bg: #1b1420; --vd-surface: #261c2c; --vd-surface-2: #332438;
+  --vd-text: #f8eef4; --vd-muted: #d2b8c6; --vd-border: #5a3d4e;
+  --vd-accent: #ff8dc4; --vd-accent-soft: #3a2434; --vd-on-accent: #1b1420;
+  --vd-info: #8ec5ff; --vd-info-bg: #1c2c40;
+  --vd-tip: #d7b6ff; --vd-tip-bg: #2c2140;
+  --vd-success: #7ddea4; --vd-success-bg: #1b3326;
+  --vd-warning: #f0c36a; --vd-warning-bg: #3a2e16;
+  --vd-danger: #ff9aa2; --vd-danger-bg: #3a1d24;
+  --vd-neutral: #d2b8c6; --vd-neutral-bg: #332438;
+  --vd-shadow: 0 6px 18px rgba(0, 0, 0, .28);
   color-scheme: dark;
 }
 :root[data-vd-scheme="light"] [data-vd-theme="dark"],
@@ -236,6 +263,32 @@ code, kbd, pre { font-family: var(--vd-mono); font-size: .9em; }
 .vd-doc th { font-weight: 600; background: var(--vd-surface); }
 .vd-doc > table, .vd-child-body > table { display: block; overflow-x: auto; overflow-y: hidden; }
 .vd-doc input[type="checkbox"] { accent-color: var(--vd-accent); }
+/* Task lists: a decorative box, never a form control. Themes restyle .vd-check. */
+.vd-doc li.vd-task { list-style: none; }
+.vd-doc li.vd-task > .vd-check,
+.vd-doc .vd-check-cell {
+  display: inline-block; box-sizing: border-box;
+  width: var(--vd-check-size, 0.95em); height: var(--vd-check-size, 0.95em);
+  margin: 0 .45em 0 0; vertical-align: -0.12em;
+  border: 1.5px solid var(--vd-border); border-radius: var(--vd-check-radius, 3px);
+  background: var(--vd-surface);
+}
+.vd-doc li.vd-task > .vd-check[data-checked="true"],
+.vd-doc .vd-check-cell[data-checked="true"] {
+  background: var(--vd-accent); border-color: var(--vd-accent);
+}
+.vd-doc li.vd-task > .vd-check[data-checked="true"]::after,
+.vd-doc .vd-check-cell[data-checked="true"]::after {
+  content: ""; display: block; width: 0.28em; height: 0.5em;
+  margin: 0.08em auto 0; border: solid var(--vd-on-accent); border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.vd-doc { font-size: var(--vd-base-size, inherit); }
+.vd-doc h1, .vd-doc h2, .vd-doc h3, .vd-doc h4, .vd-doc h5, .vd-doc h6 {
+  font-family: var(--vd-heading-font, inherit);
+  font-weight: var(--vd-heading-weight, 700);
+}
+.vd-main { max-width: var(--vd-content-width, 900px); }
 
 /* ---------- blocks: shared ---------- */
 .vd-block {
@@ -745,7 +798,7 @@ mark.vd-highlight { background: var(--vd-yellow-bg); color: inherit; padding: 0 
 /* Component spacing, defined from the scale. */
 body { line-height: var(--vd-lh); }
 .vd-main { padding: var(--vd-page-y) var(--vd-page-x) 96px; }
-.vd-doc { line-height: var(--vd-lh); }
+.vd-doc { line-height: var(--vd-line-height, var(--vd-lh)); }
 .vd-doc h1, .vd-doc h2, .vd-doc h3, .vd-doc h4 { margin: var(--vd-sy-6) 0 var(--vd-sy-2); }
 .vd-doc h1 { margin-top: 0; }
 .vd-doc p, .vd-doc ul, .vd-doc ol, .vd-doc pre, .vd-doc blockquote, .vd-doc dl { margin: 0 0 var(--vd-sy-4); }

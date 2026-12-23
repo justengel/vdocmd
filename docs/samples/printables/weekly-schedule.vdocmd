@@ -1,25 +1,22 @@
 <!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
 ---
+theme: playful
 print:
   size: letter
   orientation: landscape
   margins: narrow
   page-numbers: false
-  theme: keep
 ---
 
 # Family weekly schedule
 
 Week of _______________
 
-::: section density=compact
 |  | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
 |---|---|---|---|---|---|---|---|
 | Morning | School run | School run | School run | School run | School run | Pancakes | Slow start |
 | Afternoon | Piano | Library | Soccer | Art club | Park | Errands | Bike ride |
-| Evening | Homework | Tacos | leftovers | Pizza night | Movie | Grill | Prep lunches |
-
-:::
+| Evening | Homework | Tacos | Leftovers | Pizza night | Movie | Grill | Prep lunches |
 
 ::: cards cols=2
 ### Meals

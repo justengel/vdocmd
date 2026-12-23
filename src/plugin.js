@@ -606,6 +606,56 @@ function postRule(state) {
   sc.warnings.sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));
 }
 
+// GFM task lists: "- [ ]" / "- [x]" become li.vd-task with a decorative
+// .vd-check span. No form input is emitted, so documents still cannot run code.
+const TASK_RE = /^\[([ xX])\](?:[ \t]+|$)/;
+function taskListRule(state) {
+  const tokens = state.tokens;
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'list_item_open') continue;
+    let inline = null;
+    for (let j = i + 1; j < tokens.length; j++) {
+      if (tokens[j].type === 'list_item_close' && tokens[j].level === tokens[i].level) break;
+      if (tokens[j].type === 'inline') {
+        inline = tokens[j];
+        break;
+      }
+    }
+    if (!inline) continue;
+    const m = TASK_RE.exec(inline.content);
+    if (!m) continue;
+    const checked = m[1] !== ' ';
+    tokens[i].attrJoin('class', 'vd-task');
+    tokens[i].attrSet('data-checked', checked ? 'true' : 'false');
+    inline.content = inline.content.slice(m[0].length);
+    if (inline.children && inline.children.length) {
+      const first = inline.children[0];
+      if (first.type === 'text') first.content = first.content.replace(TASK_RE, '');
+      else if (first.type === 'softbreak' || first.type === 'hardbreak') {
+        /* leave */
+      }
+    }
+    const mark = new state.Token('vdocmd_check', '', 0);
+    mark.content = `<span class="vd-check" data-checked="${checked ? 'true' : 'false'}" aria-hidden="true"></span>`;
+    tokens.splice(i + 1, 0, mark);
+  }
+  // A table cell whose whole text is [ ] or [x] becomes the same decorative check.
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'inline' || i === 0) continue;
+    const prev = tokens[i - 1];
+    if (prev.type !== 'td_open' && prev.type !== 'th_open') continue;
+    const m = /^\[([ xX])\]$/.exec(tokens[i].content.trim());
+    if (!m) continue;
+    const checked = m[1] !== ' ';
+    tokens[i].content = '';
+    tokens[i].children = [];
+    const mark = new state.Token('vdocmd_check', '', 0);
+    mark.content = `<span class="vd-check vd-check-cell" data-checked="${checked ? 'true' : 'false'}" aria-hidden="true"></span>`;
+    tokens.splice(i, 0, mark);
+    i++;
+  }
+}
+
 export default function vdocmdPlugin(md) {
   md.core.ruler.after('normalize', 'vdocmd_scan', (state) => {
     if (state.inlineMode) return;
@@ -622,6 +672,11 @@ export default function vdocmdPlugin(md) {
     if (state.inlineMode) return;
     postRule(state);
   });
+  md.core.ruler.after('inline', 'vdocmd_tasks', (state) => {
+    if (state.inlineMode) return;
+    taskListRule(state);
+  });
+  md.renderer.rules.vdocmd_check = (tokens, idx) => tokens[idx].content;
 
   md.renderer.rules.vdocmd_html = (tokens, idx) => tokens[idx].content;
   md.renderer.rules.vdocmd_block_open = () => '';

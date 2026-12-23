@@ -51,8 +51,54 @@ export const BUILTIN_THEMES = {
     danger: '#ff8a80', 'danger-bg': '#351816', neutral: '#b3bcc8', 'neutral-bg': '#232a34',
     dark: true,
   }),
+  playful: T({
+    bg: '#fff7fb', surface: '#ffffff', 'surface-2': '#ffe8f2', text: '#3b2a36', muted: '#7a5d6c', border: '#f0c9da',
+    accent: '#ab296a', 'accent-soft': '#ffe0ef', 'on-accent': '#ffffff',
+    info: '#0b6bcb', 'info-bg': '#e7f2ff', tip: '#7a3fb0', 'tip-bg': '#f4e9ff',
+    success: '#196e3d', 'success-bg': '#e5f7ec', warning: '#9a5b00', 'warning-bg': '#fff3d6',
+    danger: '#c4202c', 'danger-bg': '#fdecee', neutral: '#7a5d6c', 'neutral-bg': '#f8eaf1',
+    dark: false,
+  }),
 };
 export const BUILTIN_ALIASES = { default: 'clean', light: 'clean' };
+
+// Built-in printable theme: tokens plus allowlisted styles. Compiled like a
+// file theme so the playful look never depends on document CSS.
+export const BUILTIN_THEME_JSON = {
+  playful: {
+    bg: '#fff7fb', surface: '#ffffff', 'surface-2': '#ffe8f2', text: '#3b2a36', muted: '#7a5d6c', border: '#f0c9da',
+    accent: '#ab296a', 'accent-soft': '#ffe0ef', 'on-accent': '#ffffff',
+    info: '#0b6bcb', 'info-bg': '#e7f2ff', tip: '#7a3fb0', 'tip-bg': '#f4e9ff',
+    success: '#196e3d', 'success-bg': '#e5f7ec', warning: '#9a5b00', 'warning-bg': '#fff3d6',
+    danger: '#c4202c', 'danger-bg': '#fdecee', neutral: '#7a5d6c', 'neutral-bg': '#f8eaf1',
+    radius: '18px', 'check-shape': 'circle', 'check-size': '1.15em',
+    'heading-weight': '800', 'base-size': '16px', 'line-height': '1.55', 'content-width': '980px',
+    density: 'comfortable',
+    'callout-style': 'soft',
+    styles: {
+      '.vd-doc h1': { 'letter-spacing': '-0.02em', 'margin-bottom': '0.35em' },
+      '.vd-child, .vd-callout, .vd-figure, .vd-table, .vd-section': { 'border-radius': '18px' },
+      '.vd-child': { background: 'var(--vd-surface)', border: '1px solid var(--vd-border)', padding: '14px 16px', 'box-shadow': '0 6px 18px rgba(214,51,132,.08)' },
+      '.vd-callout': { padding: '12px 16px', 'border-radius': '18px' },
+      '.vd-table th, th': { background: 'var(--vd-accent-soft)', color: 'var(--vd-accent)', 'text-align': 'center', 'font-weight': '800' },
+      '.vd-table td, td': { 'text-align': 'center', 'vertical-align': 'middle' },
+      '.vd-table td:first-child, td:first-child': { 'text-align': 'left', 'font-weight': '700' },
+      'li.vd-task': { 'margin-bottom': '0.35em' },
+      '.vd-check': { width: '1.2em', height: '1.2em', 'border-radius': '999px', 'border-width': '2px', 'border-color': 'var(--vd-accent)' },
+      '.vd-check[data-checked="true"]': { background: 'var(--vd-accent)' },
+    },
+    dark: {
+      bg: '#1b1420', surface: '#261c2c', 'surface-2': '#332438', text: '#f8eef4', muted: '#d2b8c6', border: '#5a3d4e',
+      accent: '#ff8dc4', 'accent-soft': '#3a2434', 'on-accent': '#1b1420',
+      info: '#8ec5ff', 'info-bg': '#1c2c40', tip: '#d7b6ff', 'tip-bg': '#2c2140',
+      success: '#7ddea4', 'success-bg': '#1b3326', warning: '#f0c36a', 'warning-bg': '#3a2e16',
+      danger: '#ff9aa2', 'danger-bg': '#3a1d24', neutral: '#d2b8c6', 'neutral-bg': '#332438',
+      styles: {
+        '.vd-child': { 'box-shadow': '0 6px 18px rgba(0,0,0,.28)' },
+      },
+    },
+  },
+};
 
 export function builtinThemeName(name) {
   const n = String(name || '').toLowerCase();
@@ -79,9 +125,11 @@ const ENUMS = {
   'badge-style': ['outline', 'soft', 'solid'],
   'badge-size': ['xs', 'sm', 'md'],
   'badge-case': ['none', 'upper'],
+  'check-shape': ['circle', 'rounded', 'square'],
 };
 
-export const TOKEN_NAMES = [...COLOR_TOKENS, 'font', 'mono-font', 'radius', 'density', 'dark', 'badge-shape', 'badge-style', 'badge-size', 'badge-weight', 'badge-case'];
+export const TOKEN_NAMES = [...COLOR_TOKENS, 'font', 'mono-font', 'radius', 'density', 'dark', 'badge-shape', 'badge-style', 'badge-size', 'badge-weight', 'badge-case', 'check-shape', 'check-size', 'heading-font', 'heading-weight', 'base-size', 'line-height', 'content-width'];
+export const CHECK_RADIUS = { circle: '999px', rounded: '6px', square: '0' };
 
 // Metadata keys a theme file may carry; they have no effect.
 const META_KEYS = new Set(['$schema', 'name', 'description']);
@@ -212,7 +260,7 @@ export function validateTheme(json) {
   }
   for (const [k, raw] of Object.entries(json)) {
     if (META_KEYS.has(k)) continue;
-    if (k === 'classes' || k === 'light' || (k === 'dark' && typeof raw !== 'boolean')) continue;
+    if (k === 'classes' || k === 'light' || k === 'print' || (k === 'dark' && typeof raw !== 'boolean')) continue;
     if (k === 'styles' || k === 'callout-style') continue;
     if (!TOKEN_NAMES.includes(k)) {
       warn(`unknown token "${k}" ignored`);
@@ -222,13 +270,30 @@ export function validateTheme(json) {
       const c = typeof raw === 'string' ? parseColor(raw) : null;
       if (!c) warn(`token "${k}": "${raw}" is not a color (#rgb, #rrggbb or rgb(r, g, b)); ignored`);
       else tokens[k] = hex(c);
-    } else if (k === 'font' || k === 'mono-font') {
+    } else if (k === 'font' || k === 'mono-font' || k === 'heading-font') {
       const f = parseFontList(raw);
       if (!f) warn(`token "${k}": "${raw}" is not a list of font names; ignored`);
       else tokens[k] = f;
-    } else if (k === 'radius') {
-      if (typeof raw === 'string' && LENGTH_RE.test(raw.trim())) tokens[k] = raw.trim();
-      else warn(`token "radius": "${raw}" is not a length (px, em or rem); ignored`);
+    } else if (k === 'radius' || k === 'check-size') {
+      if (typeof raw === 'string' && LENGTH_RE.test(raw.trim())) {
+        const n = parseFloat(raw);
+        if (k === 'check-size' && n > 48) warn(`token "check-size": "${raw}" is larger than 48px; ignored`);
+        else tokens[k] = raw.trim();
+      } else warn(`token "${k}": "${raw}" is not a length (px, em or rem); ignored`);
+    } else if (k === 'base-size') {
+      if (typeof raw === 'string' && LENGTH_RE.test(raw.trim()) && parseFloat(raw) >= 14) tokens[k] = raw.trim();
+      else warn(`token "base-size": "${raw}" must be a length of at least 14px; ignored`);
+    } else if (k === 'content-width') {
+      if (typeof raw === 'string' && /^(0|\d{1,4}(\.\d{1,3})?(px|em|rem))$/.test(raw.trim()) && parseFloat(raw) <= 1400 && parseFloat(raw) >= 320) tokens[k] = raw.trim();
+      else warn(`token "content-width": "${raw}" must be a length from 320px to 1400px; ignored`);
+    } else if (k === 'line-height') {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 1.2 && n <= 2) tokens[k] = String(n);
+      else warn(`token "line-height": "${raw}" must be a number from 1.2 to 2; ignored`);
+    } else if (k === 'heading-weight') {
+      const w = parseWeight(raw);
+      if (!w) warn(`token "heading-weight": "${raw}" is not a font weight; ignored`);
+      else tokens[k] = w;
     } else if (k === 'dark') {
       if (typeof raw === 'boolean') tokens.dark = raw;
       else warn('token "dark" must be true or false; ignored');
@@ -326,6 +391,19 @@ export function validateTheme(json) {
     dark: modes.dark ? { styles: modes.dark.styles || [], calloutStyle: modes.dark.calloutStyle || null } : null,
   };
   result.modes = resolveModes(result, modes);
+  result.print = null;
+  if (json.print !== undefined) {
+    if (!json.print || typeof json.print !== 'object' || Array.isArray(json.print)) warn('"print" must be an object of tokens and optional styles; ignored');
+    else {
+      const sub = { ...json.print };
+      delete sub.light;
+      delete sub.dark;
+      delete sub.print;
+      const v = validateTheme(sub);
+      for (const w of v.warnings) warn('"print": ' + w);
+      result.print = v;
+    }
+  }
   return result;
 }
 
@@ -457,6 +535,13 @@ function resolveModes(result, modes) {
       out[mode] = explicitVariant({ ...top, ...modes[mode].tokens }, { ...result.classes, ...modes[mode].classes });
       continue;
     }
+    // Top-level colors already belong to this mode: keep them even when the
+    // other mode has its own section. A theme with no top-level colors still
+    // derives the missing mode from the section that was written.
+    if (COLOR_TOKENS.some((k) => top[k]) && looksDark(top) === (mode === 'dark')) {
+      out[mode] = explicitVariant(top, result.classes);
+      continue;
+    }
     if (modes[other]) {
       const src = { ...top, ...modes[other].tokens };
       const cls = { ...result.classes, ...modes[other].classes };
@@ -516,6 +601,13 @@ export function compileThemeCss(id, theme) {
   if (t.font) vars['--vd-font'] = t.font;
   if (t['mono-font']) vars['--vd-mono'] = t['mono-font'];
   if (t.radius) vars['--vd-radius'] = t.radius;
+  if (t['heading-font']) vars['--vd-heading-font'] = t['heading-font'];
+  if (t['heading-weight']) vars['--vd-heading-weight'] = t['heading-weight'];
+  if (t['base-size']) vars['--vd-base-size'] = t['base-size'];
+  if (t['line-height']) vars['--vd-line-height'] = t['line-height'];
+  if (t['content-width']) vars['--vd-content-width'] = t['content-width'];
+  if (t['check-size']) vars['--vd-check-size'] = t['check-size'];
+  if (t['check-shape'] && CHECK_RADIUS[t['check-shape']]) vars['--vd-check-radius'] = CHECK_RADIUS[t['check-shape']];
   const b = { ...BADGE_DEFAULTS, ...pick(t, Object.keys(BADGE_DEFAULTS)) };
   vars['--vd-badge-radius'] = BADGE_RADIUS[b['badge-shape']];
   vars['--vd-badge-size'] = BADGE_SIZE[b['badge-size']];
@@ -533,7 +625,23 @@ export function compileThemeCss(id, theme) {
   if (b['badge-style'] === 'outline') css += `${sel} .vd-badge{background:var(--vd-span-bg);border-color:var(--vd-span-color);color:var(--vd-span-color)}\n`;
   css += classWordCss(Object.keys(theme.classes || {}));
   css += styleOverrideCss(id, theme);
+  if (theme.print) css += compilePrintCss(id, theme.print);
   return css;
+}
+
+function compilePrintCss(id, printed) {
+  const sel = `[data-vd-theme="${id}"]`;
+  const vars = themeVars(printed.modes ? printed.modes.light.tokens : printed.tokens || {}, printed.classes || {});
+  if (printed.tokens) {
+    const t = printed.tokens;
+    if (t.font) vars['--vd-font'] = t.font;
+    if (t.radius) vars['--vd-radius'] = t.radius;
+    if (t['check-shape'] && CHECK_RADIUS[t['check-shape']]) vars['--vd-check-radius'] = CHECK_RADIUS[t['check-shape']];
+    if (t['check-size']) vars['--vd-check-size'] = t['check-size'];
+  }
+  let inner = Object.keys(vars).length ? `${sel}{${decl(vars)}}\n` : '';
+  inner += styleOverrideCss(id, printed);
+  return inner ? `@media print{\n${inner}}\n` : '';
 }
 
 // Scope: rules apply inside the themed document, or inside a section that names
@@ -549,7 +657,7 @@ function sectionScope(id) {
   return `.vd-doc [data-vd-theme="${id}"]`;
 }
 function withGuard(sel, guard) {
-  const m = /^(.*?)(::(?:before|after))$/.exec(sel);
+  const m = /^(.*?)(::(?:before|after|marker))$/.exec(sel);
   return m ? m[1] + guard + m[2] : sel + guard;
 }
 
@@ -666,6 +774,7 @@ const STYLE_CLASSES = new Set([
   'vd-table', 'vd-table-scroll', 'vd-tabs', 'vd-tablist', 'vd-tab', 'vd-board', 'vd-compare', 'vd-timeline', 'vd-timeline-list',
   'vd-event', 'vd-when', 'vd-what', 'vd-steps', 'vd-tree', 'vd-props', 'vd-prop', 'vd-details', 'vd-figure', 'vd-caption',
   'vd-badge', 'vd-span', 'vd-highlight', 'vd-bold', 'vd-tip', 'vd-mermaid',
+  'vd-task', 'vd-check', 'vd-pagebreak',
 ]);
 const STYLE_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a', 'strong', 'em', 'b', 'i', 'del', 'mark', 'code', 'pre', 'kbd',
   'blockquote', 'hr', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'figure', 'figcaption',
@@ -675,6 +784,7 @@ const STYLE_ATTRS = {
   'data-tone': ['note', 'info', 'tip', 'success', 'warning', 'danger'],
   'data-block': null, // any lowercase word
   'data-collapse': ['true', 'false'],
+  'data-checked': ['true', 'false'],
   open: null,
 };
 const STYLE_PSEUDO_CLASSES = new Set(['first-child', 'last-child', 'only-child', 'hover', 'focus', 'focus-visible', 'nth-child(odd)', 'nth-child(even)']);
@@ -892,6 +1002,34 @@ const STYLE_PROPS = {
   'text-decoration': { check: keyword(['none', 'underline', 'line-through', 'underline dotted', 'underline dashed']) },
   'text-align': { check: keyword(['left', 'right', 'center', 'justify', 'start', 'end']) },
   'max-width': { check: (v) => (v.trim().toLowerCase() === 'none' ? 'none' : styleLength(v, { max: 2400 })) },
+  width: { check: (v) => (v.trim().toLowerCase() === 'auto' ? 'auto' : styleLength(v, { max: 1400 })) },
+  'min-width': { check: (v) => styleLength(v, { max: 1400 }) },
+  height: { check: (v) => (v.trim().toLowerCase() === 'auto' ? 'auto' : styleLength(v, { max: 1400 })) },
+  'min-height': { check: (v) => styleLength(v, { max: 1400 }) },
+  'aspect-ratio': { check: (v) => (/^(auto|\d{1,3}(\.\d{1,2})?\s*\/\s*\d{1,3}(\.\d{1,2})?)$/.test(v.trim()) ? v.trim().replace(/\s+/g, '') : null) },
+  'vertical-align': { check: keyword(['baseline', 'top', 'middle', 'bottom', 'text-top', 'text-bottom', 'sub', 'super']) },
+  'white-space': { check: keyword(['normal', 'nowrap', 'pre', 'pre-wrap', 'pre-line']) },
+  'text-wrap': { check: keyword(['wrap', 'nowrap', 'balance', 'pretty']) },
+  'text-indent': { check: (v) => styleLength(v, { negative: true, max: 80 }) },
+  hyphens: { check: keyword(['none', 'manual', 'auto']) },
+  'font-variant-numeric': { check: keyword(['normal', 'tabular-nums', 'oldstyle-nums', 'lining-nums']) },
+  'text-decoration-color': { check: (v) => styleColor(v) },
+  'text-shadow': { check: (v) => (v.trim().toLowerCase() === 'none' ? 'none' : shadow(v.replace(/\binset\b/gi, ''))) },
+  'list-style-type': { check: keyword(['none', 'disc', 'circle', 'square', 'decimal', 'decimal-leading-zero', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman']) },
+  'list-style-position': { check: keyword(['inside', 'outside']) },
+  'border-collapse': { check: keyword(['collapse', 'separate']) },
+  'border-spacing': { check: (v) => boxList(v, { max: 48 }) },
+  'table-layout': { check: keyword(['auto', 'fixed']) },
+  outline: { check: borderShort },
+  'outline-offset': { check: (v) => styleLength(v, { negative: true, max: 16, pct: false }) },
+  'accent-color': { check: (v) => styleColor(v) },
+  'object-fit': { check: keyword(['fill', 'contain', 'cover', 'none', 'scale-down']) },
+  opacity: { check: (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0.4 && n <= 1 ? String(n) : null; } },
+  'break-before': { check: keyword(['auto', 'avoid', 'page', 'left', 'right']) },
+  'break-after': { check: keyword(['auto', 'avoid', 'page', 'left', 'right']) },
+  'break-inside': { check: keyword(['auto', 'avoid']) },
+  orphans: { check: (v) => (/^[1-9]$|^10$/.test(String(v).trim()) ? String(v).trim() : null) },
+  widows: { check: (v) => (/^[1-9]$|^10$/.test(String(v).trim()) ? String(v).trim() : null) },
   // display:none is allowed only on ::before / ::after (to drop a decoration such as an icon).
   display: { check: (v, ctx) => { const k = v.trim().toLowerCase(); return ctx.pseudo ? (['none', 'inline', 'inline-block', 'block'].includes(k) ? k : null) : null; } },
   // content: a short plain string (quotes optional in JSON), only on ::before / ::after. No attr(), url(), counters.
@@ -946,11 +1084,11 @@ function parseCompound(src) {
         if (allowed ? !allowed.includes(m[2]) : !/^[a-z][a-z0-9-]{0,31}$/.test(m[2])) return { error: `[${name}="${m[2]}"] is not an allowed value` };
         out += `[${name}="${m[2]}"]`;
       }
-    } else if ((m = /^::(before|after)/.exec(s))) {
+    } else if ((m = /^::(before|after|marker)/.exec(s))) {
       pseudo = m[1];
       out += '::' + pseudo;
       s = s.slice(m[0].length);
-      if (s) return { error: 'nothing may follow ::before or ::after' };
+      if (s) return { error: 'nothing may follow ::before, ::after or ::marker' };
       break;
     } else if ((m = /^:([a-z-]+(?:\((?:odd|even)\))?)/.exec(s))) {
       if (!STYLE_PSEUDO_CLASSES.has(m[1])) return { error: `pseudo-class ":${m[1]}" is not allowed` };
@@ -993,7 +1131,7 @@ export function parseStyleSelector(sel) {
       if (p === '.vd-doc' && i === 0) continue; // ".vd-doc .x" is the same as ".x"
       const c = parseCompound(p);
       if (c.error) return { error: c.error };
-      if (c.pseudo && i !== pieces.length - 1) return { error: '::before/::after must be last' };
+      if (c.pseudo && i !== pieces.length - 1) return { error: '::before, ::after or ::marker must be last' };
       pseudo = c.pseudo;
       rebuilt.push(c.out);
     }
@@ -1043,7 +1181,7 @@ function validateStyles(raw, warn) {
         continue;
       }
       if (name === 'content' && !p.list.every((o) => o.pseudo)) {
-        warn(`styles "${sel}": content is only allowed on ::before or ::after; ignored`);
+        warn(`styles "${sel}": content is only allowed on ::before, ::after or ::marker; ignored`);
         continue;
       }
       const norm = p.list.every((o) => def.check(v, { pseudo: !!o.pseudo }) !== null) ? def.check(v, { pseudo: p.pseudo }) : null;

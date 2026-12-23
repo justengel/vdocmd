@@ -19,7 +19,12 @@ One short section per component. In the viewer, Settings > Show source toggles (
 
 ## Themes
 
-The front matter above names the theme: `theme: brand`. Without it the reader's default theme applies. A theme supplies colors for both light and dark. Appearance (Auto, Light or Dark) is the reader's choice in Settings and never replaces the theme, including a section's theme. A theme file may add `light` and `dark` sections; otherwise the other mode is derived automatically. Auto shows a picked theme as it was designed (clean is light, dark is dark); only with no theme picked does Auto follow your system.
+The front matter above names the theme: `theme: brand`. Without it the reader's default theme applies. Built-in themes are clean, slate, warm, dark and playful. A theme supplies colors for both light and dark. Appearance (Auto, Light or Dark) is the reader's choice in Settings and never replaces the theme, including a section's theme. A theme file may add `light`, `dark` and `print` sections, plus an allowlisted `styles` map; otherwise the other mode is derived automatically. Auto shows a picked theme as it was designed (clean is light, dark is dark); only with no theme picked does Auto follow your system.
+
+Task lists use real Markdown boxes:
+
+- [ ] Pack the bag
+- [x] Read the chart
 
 ## Theme class words
 

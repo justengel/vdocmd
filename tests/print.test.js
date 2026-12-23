@@ -84,6 +84,9 @@ describe('printable samples', () => {
     expect(fmt(src)).toBe(src);
     expect(lint(src)).toEqual([]);
     expect(render(src).print.size).toBe('letter');
+    expect(render(src).print.theme).toBe('keep');
+    expect(src).toMatch(/^theme: playful$/m);
+    expect(src).not.toMatch(/theme: light/);
     expect(src).not.toMatch(/style\s*=/);
     expect(src).not.toMatch(/<[a-zA-Z]/);
   });
@@ -102,6 +105,9 @@ describe('printable samples', () => {
     expect(src).toMatch(/::: pagebreak/);
     expect(render(src).print.pageNumbers).toBe(true);
     expect(render(src).html).toMatch(/vd-pagebreak/);
+    expect(render(src).html).toMatch(/vd-task/);
+    expect(render(src).html).toMatch(/vd-check/);
+    expect(src).not.toMatch(/☐/);
   });
   it('weekly-schedule.vdocmd is landscape with narrow margins', () => {
     const p = render(readFileSync(join(printables, 'weekly-schedule.vdocmd'), 'utf8')).print;

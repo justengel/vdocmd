@@ -53,6 +53,7 @@ describe('viewer Settings menu', () => {
     expect(bar.contains(doc.getElementById('vd-open'))).toBe(true);
     expect(bar.contains(doc.getElementById('vd-print'))).toBe(true);
     expect([...menu.querySelectorAll('input[name="vd-print-theme"]')].map((i) => i.value)).toEqual(['keep', 'light']);
+    expect([...menu.querySelectorAll('input[name="vd-print-orient"]')].map((i) => i.value)).toEqual(['auto', 'portrait', 'landscape']);
     expect([...menu.querySelectorAll('input[name="vd-mode"]')].map((i) => i.value)).toEqual(['auto', 'light', 'dark']);
     expect([...menu.querySelectorAll('input[name="vd-density"]')].map((i) => i.value)).toEqual(['compact', 'comfortable', 'spacious']);
   });

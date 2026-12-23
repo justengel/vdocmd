@@ -110,6 +110,7 @@ describe('theme "styles" overrides: adversarial input is rejected', () => {
     transform: { '.vd-child': { transform: 'scale(50)' } },
     'clip-path': { '.vd-child': { 'clip-path': 'inset(50%)' } },
     'opacity (hide text)': { '.vd-child': { opacity: '0' } },
+    'opacity below the floor': { '.vd-child': { opacity: '0.2' } },
     visibility: { '.vd-child': { visibility: 'hidden' } },
     'custom property write': { '.vd-doc': { '--vd-bg': 'red' } },
     'display none on an element (hide text)': { '.vd-callout': { display: 'none' } },
@@ -186,6 +187,23 @@ describe('theme "styles" overrides: adversarial input is rejected', () => {
 
   it('existing themes without styles compile exactly as before', () => {
     expect(cssOf({ accent: '#0b6bcb' })).not.toContain('.vd-doc');
+  });
+
+  it('accepts the new bounded style properties and a print section', () => {
+    const t = validateTheme({
+      'check-shape': 'circle',
+      styles: {
+        '.vd-check': { width: '1.2em', height: '1.2em', 'border-radius': '999px', opacity: '0.85' },
+        'td': { 'text-align': 'center', 'vertical-align': 'middle' },
+        'li::marker': { color: 'var(--vd-accent)', content: '"•"' },
+      },
+      print: { styles: { '.vd-child': { 'break-inside': 'avoid' } } },
+    });
+    expect(t.warnings).toEqual([]);
+    const css = compileThemeCss('mine', t);
+    expect(css).toContain('opacity:0.85');
+    expect(css).toContain('::marker');
+    expect(css).toMatch(/@media print\{[\s\S]*break-inside:avoid/);
   });
 });
 

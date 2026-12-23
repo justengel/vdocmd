@@ -1,18 +1,18 @@
 <!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
 ---
+theme: playful
 print:
   size: letter
   orientation: portrait
   margins: narrow
   page-numbers: false
-  theme: keep
 ---
 
 # All About Sea Otters
 
 A one-page school project sheet. Sea otters live in cold coastal water and spend the day floating, grooming, and hunting.
 
-::: section cols=2 density=compact
+::: section cols=2
 ::: figure
 ![A sea otter floating on its back in kelp, holding a shell on its belly](sea-otter.svg)
 

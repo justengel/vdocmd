@@ -1,32 +1,29 @@
 <!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
 ---
+theme: playful
 print:
   size: letter
   orientation: portrait
   margins: narrow
   page-numbers: false
-  theme: keep
 ---
 
 # Kids' chore and reward chart
 
 Week of _______________　　Name: _______________
 
-Mark ☐ when a chore is done. Color a star ☆ for a great job.
+Mark a box when a chore is done. Stars count as a great job.
 
-::: section density=compact
 | Chore | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
 |---|---|---|---|---|---|---|---|
-| Make bed | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Put toys away | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Feed pet | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Set the table | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Clear dishes | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Pack school bag | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Read 20 minutes | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Make bed | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Put toys away | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Feed pet | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Set the table | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Clear dishes | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Pack school bag | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Read 20 minutes | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Kindness act | ☆ | ☆ | ☆ | ☆ | ☆ | ☆ | ☆ |
-
-:::
 
 ::: callout success
 ### Reward goal
@@ -34,5 +31,3 @@ Earn **25 marks** this week for family game night and a pick of the weekend acti
 
 Progress: ______ / 25　　Parent initials: __________
 :::
-
-Keep this sheet on the fridge. A missed day is a chance to try again tomorrow.

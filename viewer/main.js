@@ -8,7 +8,7 @@
 
 import DOMPurify from 'dompurify';
 import { render, makeSanitizer } from '../src/render.js';
-import { resolveThemeRef, validateTheme, compileThemeCss, themeIdOf, builtinThemeName, checkThemeImport } from '../src/themes.js';
+import { resolveThemeRef, validateTheme, compileThemeCss, themeIdOf, builtinThemeName, checkThemeImport, BUILTIN_THEME_JSON } from '../src/themes.js';
 import { classifySrc, shareLink } from '../src/src-param.js';
 import { safeUrl } from '../src/render.js';
 import { SITE_URL } from '../src/site.js';
@@ -34,6 +34,7 @@ const LS_FONT = 'vdocmd:font-size'; // small | medium | large
 const LS_FILE_THEMES = 'vdocmd:themes';
 const LS_SOURCE = 'vdocmd:source-toggles';
 const LS_PRINT_THEME = 'vdocmd:print-theme'; // keep | light; unset = follow the document
+const LS_PRINT_ORIENT = 'vdocmd:print-orient'; // auto | portrait | landscape
 const BARE_THEME_RE = /^[a-z0-9][\w-]*$/;
 
 const sanitize = makeSanitizer(DOMPurify);
@@ -161,6 +162,7 @@ function refreshThemeCss() {
     document.head.append(el);
   }
   let css = '';
+  for (const [k, json] of Object.entries(BUILTIN_THEME_JSON)) css += compileThemeCss(k, validateTheme(json));
   for (const [k, json] of state.fileThemes) {
     const id = themeIdOf(k);
     if (id && BARE_THEME_RE.test(k)) css += compileThemeCss(id, validateTheme(json));
@@ -2135,12 +2137,23 @@ function readerPrintTheme() {
 function resolvedPrintTheme() {
   return readerPrintTheme() || (state.docPrint && state.docPrint.theme) || 'keep';
 }
+function readerPrintOrient() {
+  const v = lsGet(LS_PRINT_ORIENT);
+  return v === 'portrait' || v === 'landscape' ? v : 'auto';
+}
+function resolvedPrintOrient() {
+  const reader = readerPrintOrient();
+  if (reader !== 'auto') return reader;
+  return (state.docPrint && state.docPrint.orientation) || 'portrait';
+}
 
 function applyPrintSettings() {
   const html = document.documentElement;
   const p = state.docPrint || defaultPrint();
   html.setAttribute('data-vd-print-size', p.size);
-  html.setAttribute('data-vd-print-orientation', p.orientation);
+  const orientation = resolvedPrintOrient();
+  html.setAttribute('data-vd-print-orientation', orientation);
+  setRadio('vd-print-orient', readerPrintOrient());
   html.setAttribute('data-vd-print-margins', p.margins);
   html.setAttribute('data-vd-print-pages', p.pageNumbers ? 'true' : 'false');
   const theme = resolvedPrintTheme();
@@ -2152,7 +2165,7 @@ function applyPrintSettings() {
     tag.id = 'vd-print-page';
     document.head.appendChild(tag);
   }
-  tag.textContent = pageCss(p);
+  tag.textContent = pageCss({ ...p, orientation });
 }
 
 async function printDocument() {
@@ -2170,6 +2183,10 @@ function initPrint() {
   if (btn) btn.addEventListener('click', () => { printDocument(); });
   onRadio('vd-print-theme', (v) => {
     lsSet(LS_PRINT_THEME, PRINT_THEMES.includes(v) ? v : null);
+    applyPrintSettings();
+  });
+  onRadio('vd-print-orient', (v) => {
+    lsSet(LS_PRINT_ORIENT, v === 'portrait' || v === 'landscape' ? v : null);
     applyPrintSettings();
   });
   window.addEventListener('beforeprint', () => {

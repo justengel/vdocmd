@@ -391,10 +391,33 @@ Charts (bar, line, area, scatter, stacked bar, pie) from the first table in the 
 - slate: built-in theme
 - warm: built-in theme
 - dark: built-in theme
+- playful: built-in theme
 
-Theme tokens: bg, surface, surface-2, text, muted, border, accent, accent-soft, on-accent, info, info-bg, tip, tip-bg, success, success-bg, warning, warning-bg, danger, danger-bg, neutral, neutral-bg, dark.
+A document names a theme with front matter `theme: NAME`. It never contains CSS. Built-in themes: clean, slate, warm, dark, playful. A file theme is `NAME.theme.json` next to the document.
 
-Theme files may also set `callout-style` (`stripe`, `outline` or `soft`) and a `styles` map of allowlisted selectors to allowlisted visual properties. Selectors and values are parsed and written out again, never copied as CSS, and every rule is scoped inside the themed document. `url()`, `@import`, positioning and viewer chrome are never allowed. `light` and `dark` sections may set them too.
+### Tokens
+
+Colors are `#rgb`, `#rrggbb` or `rgb(r, g, b)`. Page tokens: `bg`, `surface`, `surface-2`, `text`, `muted`, `border`, `accent`, `accent-soft`, `on-accent`, `font`, `mono-font`, `radius`, `density`, `dark`. Semantic and palette tokens each have a `-bg` pair. Badge tokens: `badge-shape`, `badge-style`, `badge-size`, `badge-weight`, `badge-case`. Extra tokens: `check-shape` (`circle` \| `rounded` \| `square`), `check-size`, `heading-font`, `heading-weight`, `base-size` (at least 14px), `line-height` (1.2 to 2), `content-width` (320px to 1400px), `callout-style` (`stripe` \| `outline` \| `soft`).
+
+### Styles
+
+`styles` maps a selector to allowlisted properties. Selectors may use document tags (`h1`, `p`, `li`, `table`, `th`, `td`, `img`, …), document classes (`.vd-callout`, `.vd-child`, `.vd-task`, `.vd-check`, …), exact attributes (`[data-tone="tip"]`, `[data-checked="true"]`), and `::before`, `::after` or `::marker`. Values are parsed and written out again. Allowed properties include color, background, border, radius, shadow, padding, margin, gap, font, size, weight, line-height, text-align, width, height, opacity (0.4 to 1), list-style, table layout, outline, object-fit, and break-before/after/inside. `content` is only allowed on those pseudo-elements, as a short plain string.
+
+Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-events`, `cursor`, `display: none` on real content, `url()`, `attr()`, `@import`, `expression`. `light`, `dark` and `print` sections may set tokens and styles; `print` compiles inside `@media print`.
+
+~~~text
+{
+  "accent": "#ab296a",
+  "radius": "18px",
+  "check-shape": "circle",
+  "styles": {
+    ".vd-child": { "border-radius": "18px", "padding": "14px 16px" },
+    "th": { "background": "var(--vd-accent-soft)", "text-align": "center" },
+    ".vd-check": { "border-radius": "999px" }
+  },
+  "print": { "styles": { ".vd-child": { "break-inside": "avoid" } } }
+}
+~~~
 
 ## Warning codes
 
