@@ -1382,12 +1382,26 @@ export function showDocument(src, name, origin = 'viewer') {
 // ---------------------------------------------------------------------------
 // external documents (?src= to GitHub, gists or another https:// address)
 
-// Relative images and links in an external document resolve against where it
-// came from: images against the fetched raw file, links against its source
-// page (for GitHub, the github.com page). The results go through the same
-// safeUrl allow-list as every document URL; anything else is removed.
+// Relative images and links resolve against where the document came from:
+// images against the fetched file, links against its source page (for GitHub,
+// the github.com page). Same-origin ?src= documents use the same rule. The
+// results go through the same safeUrl allow-list as every document URL;
+// anything else is removed. https is always allowed; http and file only when
+// they stay on the viewer's own origin (local preview).
 function resolveRelativeUrls(root, bases) {
   if (!bases) return;
+  const allowedResolved = (href) => {
+    if (!href || !safeUrl(href, true) && !safeUrl(href, false)) return false;
+    if (/^https:/i.test(href)) return true;
+    try {
+      const u = new URL(href);
+      const page = new URL(window.location.href);
+      if (u.protocol === 'file:' && page.protocol === 'file:') return u.host === page.host;
+      return u.origin === page.origin && /^(https?|file):$/.test(u.protocol);
+    } catch {
+      return false;
+    }
+  };
   const fix = (el, attr, base, image) => {
     const v = (el.getAttribute(attr) || '').trim();
     if (!v || v.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('//')) return;
@@ -1397,7 +1411,7 @@ function resolveRelativeUrls(root, bases) {
     } catch {
       /* not resolvable: removed below */
     }
-    if (out && /^https:/i.test(out) && safeUrl(out, image)) el.setAttribute(attr, out);
+    if (out && allowedResolved(out) && safeUrl(out, image)) el.setAttribute(attr, out);
     else el.removeAttribute(attr);
   };
   for (const img of $$('img[src]', root)) fix(img, 'src', bases.image, true);
@@ -1561,7 +1575,7 @@ async function openSrcParam(src) {
     const res = await fetch(info.url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
-    setContext({ kind: 'src', info });
+    setContext({ kind: 'src', info, bases: { image: info.url, link: info.url } });
     state.srcUrl = info.url;
     const name = docName(info.url);
     await showDocument(text, name);

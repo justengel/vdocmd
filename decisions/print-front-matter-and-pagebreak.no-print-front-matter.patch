@@ -1,0 +1,13 @@
+diff --git a/src/styles.js b/src/styles.js
+index 370713d..50f8e65 100644
+--- a/src/styles.js
++++ b/src/styles.js
+@@ -77,7 +77,7 @@ export function readFrontMatter(bodyLines, firstLine, warn) {
+   let theme = null;
+   if (themeEntry && themeEntry.value.type === 'scalar' && themeEntry.value.value !== '') theme = themeEntry.value.value.trim();
+   const styles = stylesEntry ? readStyles(stylesEntry.value.type === 'scalar' && stylesEntry.value.value === '' ? null : stylesEntry.value, warn) : new Map();
+-  const print = root ? printFromFrontMatter(root, warn) : defaultPrint();
++  const print = defaultPrint();
+   return { root, theme, themeLine: themeEntry ? themeEntry.line : null, styles, print, printLine: printEntry ? printEntry.line : null };
+ }
+ 

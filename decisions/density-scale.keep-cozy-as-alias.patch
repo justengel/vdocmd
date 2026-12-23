@@ -1,8 +1,8 @@
 diff --git a/src/schema.js b/src/schema.js
-index d4a30d6..4bc82bb 100644
+index c0f7ac6..d7b223a 100644
 --- a/src/schema.js
 +++ b/src/schema.js
-@@ -93,7 +93,7 @@ export const BLOCKS = {
+@@ -96,7 +96,7 @@ export const BLOCKS = {
      theme: { type: 'name' },
      // default null: a section without density= emits no data-density, so it
      // follows the document/theme density or the viewer Settings density
@@ -10,4 +10,4 @@ index d4a30d6..4bc82bb 100644
 +    density: { type: 'enum', values: ['compact', 'comfortable', 'spacious', 'cozy'], default: null },
      style: STYLE,
    },
- };
+   pagebreak: {},

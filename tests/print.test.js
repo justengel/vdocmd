@@ -92,6 +92,11 @@ describe('printable samples', () => {
     expect(src).toMatch(/!\[[^\]]+\]\(sea-otter\.svg\)/);
     expect(readFileSync(join(printables, 'sea-otter.svg'), 'utf8')).toMatch(/<svg /);
   });
+  it('same-origin ?src= resolves a relative image against the document URL', () => {
+    const main = readFileSync(join(root, 'viewer/main.js'), 'utf8');
+    expect(main).toMatch(/kind: 'src', info, bases: \{ image: info\.url, link: info\.url \}/);
+    expect(main).toMatch(/u\.origin === page\.origin/);
+  });
   it('road-trip.vdocmd uses a page break and page numbers', () => {
     const src = readFileSync(join(printables, 'road-trip.vdocmd'), 'utf8');
     expect(src).toMatch(/::: pagebreak/);

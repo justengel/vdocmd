@@ -2,11 +2,13 @@
 id = "print-front-matter-and-pagebreak"
 rule = "Optional front matter print: sets paper size (letter or a4), orientation (portrait or landscape), margins (normal, narrow or wide), page-numbers (true or false) and theme (keep or light). ::: pagebreak forces a page break when printing and shows a thin dashed divider on screen. The viewer Print / PDF button calls window.print() with those settings. Documents still never supply CSS."
 why = "Everyday documents such as chore charts and packing lists need reliable paper layout. Named print: keys keep the Markdown readable and keep CSS out of the document."
-decided_by = "agent"
 explain = "Add a print: block in front matter to choose letter or A4, portrait or landscape, margins, page numbers and whether print keeps theme colors or uses light paper. Write ::: pagebreak to start a new printed page. Use Print / PDF in the viewer or editor."
+decided_by = "agent"
 impact = "medium"
-examples = [
-  { chosen = "---\nprint:\n  size: letter\n  orientation: landscape\n  margins: narrow\n---\n\n# Family weekly schedule", lang = "vdocmd" },
-  { chosen = "::: pagebreak\n:::", lang = "vdocmd" },
-]
 test = "tests/print.test.js::reads size, orientation, margins, page-numbers and theme"
+examples = [{ chosen = "---\nprint:\n  size: letter\n  orientation: landscape\n  margins: narrow\n---\n\n# Family weekly schedule", lang = "vdocmd" }, { chosen = "::: pagebreak\n:::", lang = "vdocmd" }]
+
+[[decision.rejected]]
+value = "no-print-front-matter"
+why = "Ignore print: front matter and always use letter portrait defaults. Simpler, but authors cannot choose landscape, A4, margins or page numbers in the document."
+patch = "print-front-matter-and-pagebreak.no-print-front-matter.patch"

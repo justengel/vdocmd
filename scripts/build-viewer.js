@@ -192,7 +192,10 @@ export async function buildViewer({ quiet = false, themes = [], write: toDisk = 
   if (toDisk) mkdirSync(dist, { recursive: true });
 // Sample images sit next to the built pages, so relative image paths resolve.
 if (toDisk && existsSync(join(root, 'docs/samples/images'))) cpSync(join(root, 'docs/samples/images'), join(dist, 'images'), { recursive: true });
-if (toDisk && existsSync(join(root, 'docs/samples/printables'))) cpSync(join(root, 'docs/samples/printables'), join(dist, 'printables'), { recursive: true });
+if (toDisk && existsSync(join(root, 'docs/samples/printables'))) {
+  cpSync(join(root, 'docs/samples/printables'), join(dist, 'printables'), { recursive: true });
+  if (existsSync(join(root, 'docs/samples/printables/sea-otter.svg'))) cpSync(join(root, 'docs/samples/printables/sea-otter.svg'), join(dist, 'sea-otter.svg'));
+}
 
   const bundle = (entry) => build({
     entryPoints: [join(root, entry)],
