@@ -72,20 +72,27 @@ export const BUILTIN_THEME_JSON = {
     success: '#196e3d', 'success-bg': '#e5f7ec', warning: '#9a5b00', 'warning-bg': '#fff3d6',
     danger: '#c4202c', 'danger-bg': '#fdecee', neutral: '#7a5d6c', 'neutral-bg': '#f8eaf1',
     radius: '18px', 'check-shape': 'circle', 'check-size': '1.15em',
+    'heading-font': 'rounded', font: 'friendly',
     'heading-weight': '800', 'base-size': '16px', 'line-height': '1.55', 'content-width': '980px',
     density: 'comfortable',
     'callout-style': 'soft',
     styles: {
       '.vd-doc h1': { 'letter-spacing': '-0.02em', 'margin-bottom': '0.35em' },
       '.vd-child, .vd-callout, .vd-figure, .vd-table, .vd-section': { 'border-radius': '18px' },
-      '.vd-child': { background: 'var(--vd-surface)', border: '1px solid var(--vd-border)', padding: '14px 16px', 'box-shadow': '0 6px 18px rgba(214,51,132,.08)' },
+      '.vd-child': { background: 'var(--vd-surface)', border: '1px solid var(--vd-border)', padding: '0 0 12px', 'box-shadow': '0 6px 18px rgba(214,51,132,.08)', overflow: 'hidden' },
+      '.vd-label': { background: 'var(--vd-accent-soft)', color: 'var(--vd-accent)', padding: '8px 14px', margin: '0 0 10px', 'font-weight': '800' },
+      '.vd-child-body': { padding: '0 14px' },
+      '.vd-cards .vd-child ul': { columns: '2' },
       '.vd-callout': { padding: '12px 16px', 'border-radius': '18px' },
+      '.vd-callout ul': { columns: '2' },
       '.vd-table th, th': { background: 'var(--vd-accent-soft)', color: 'var(--vd-accent)', 'text-align': 'center', 'font-weight': '800' },
       '.vd-table td, td': { 'text-align': 'center', 'vertical-align': 'middle' },
       '.vd-table td:first-child, td:first-child': { 'text-align': 'left', 'font-weight': '700' },
-      'li.vd-task': { 'margin-bottom': '0.35em' },
-      '.vd-check': { width: '1.2em', height: '1.2em', 'border-radius': '999px', 'border-width': '2px', 'border-color': 'var(--vd-accent)' },
+      'li.vd-task': { 'margin-bottom': '0.28em' },
+      '.vd-check': { width: '1.25em', height: '1.25em', 'border-radius': '999px', 'border-width': '2px', 'border-color': 'var(--vd-accent)' },
+      '.vd-check-cell': { width: '1.45em', height: '1.45em' },
       '.vd-check[data-checked="true"]': { background: 'var(--vd-accent)' },
+      '.vd-icon': { color: 'var(--vd-accent)', width: '1.15em', height: '1.15em' },
     },
     dark: {
       bg: '#1b1420', surface: '#261c2c', 'surface-2': '#332438', text: '#f8eef4', muted: '#d2b8c6', border: '#5a3d4e',
@@ -95,6 +102,12 @@ export const BUILTIN_THEME_JSON = {
       danger: '#ff9aa2', 'danger-bg': '#3a1d24', neutral: '#d2b8c6', 'neutral-bg': '#332438',
       styles: {
         '.vd-child': { 'box-shadow': '0 6px 18px rgba(0,0,0,.28)' },
+      },
+    },
+    print: {
+      styles: {
+        '.vd-child': { 'break-inside': 'avoid' },
+        '.vd-lines': { 'break-inside': 'avoid' },
       },
     },
   },
@@ -197,6 +210,12 @@ const GENERIC_FONTS = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'f
 
 // Font family list: names of letters, digits, spaces and hyphens, separated by
 // commas. Re-emitted with our own quoting, so a value can never break out.
+// Bundled OFL faces. Themes may name these aliases instead of a family list.
+export const FONT_ALIASES = {
+  rounded: '"Fredoka", "Nunito", sans-serif',
+  friendly: '"Nunito", sans-serif',
+};
+
 export function parseFontList(v) {
   if (typeof v !== 'string' || v.length > 300) return null;
   const fams = v.split(',').map((f) => f.trim().replace(/^(["'])(.*)\1$/, '$2').trim());
@@ -271,7 +290,8 @@ export function validateTheme(json) {
       if (!c) warn(`token "${k}": "${raw}" is not a color (#rgb, #rrggbb or rgb(r, g, b)); ignored`);
       else tokens[k] = hex(c);
     } else if (k === 'font' || k === 'mono-font' || k === 'heading-font') {
-      const f = parseFontList(raw);
+      const alias = typeof raw === 'string' ? FONT_ALIASES[raw.trim().toLowerCase()] : null;
+      const f = alias || parseFontList(raw);
       if (!f) warn(`token "${k}": "${raw}" is not a list of font names; ignored`);
       else tokens[k] = f;
     } else if (k === 'radius' || k === 'check-size') {
@@ -774,7 +794,7 @@ const STYLE_CLASSES = new Set([
   'vd-table', 'vd-table-scroll', 'vd-tabs', 'vd-tablist', 'vd-tab', 'vd-board', 'vd-compare', 'vd-timeline', 'vd-timeline-list',
   'vd-event', 'vd-when', 'vd-what', 'vd-steps', 'vd-tree', 'vd-props', 'vd-prop', 'vd-details', 'vd-figure', 'vd-caption',
   'vd-badge', 'vd-span', 'vd-highlight', 'vd-bold', 'vd-tip', 'vd-mermaid',
-  'vd-task', 'vd-check', 'vd-pagebreak',
+  'vd-task', 'vd-check', 'vd-check-cell', 'vd-pagebreak', 'vd-line', 'vd-lines', 'vd-line-row', 'vd-icon', 'vd-fill', 'vd-fill-col', 'vd-fill-cell',
 ]);
 const STYLE_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a', 'strong', 'em', 'b', 'i', 'del', 'mark', 'code', 'pre', 'kbd',
   'blockquote', 'hr', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'figure', 'figcaption',
@@ -1030,6 +1050,8 @@ const STYLE_PROPS = {
   'break-inside': { check: keyword(['auto', 'avoid']) },
   orphans: { check: (v) => (/^[1-9]$|^10$/.test(String(v).trim()) ? String(v).trim() : null) },
   widows: { check: (v) => (/^[1-9]$|^10$/.test(String(v).trim()) ? String(v).trim() : null) },
+  columns: { check: (v) => (/^[1-4]$/.test(String(v).trim()) || String(v).trim() === 'auto' ? String(v).trim() : null) },
+  overflow: { check: (v) => (['visible', 'hidden', 'clip'].includes(String(v).trim()) ? String(v).trim() : null) },
   // display:none is allowed only on ::before / ::after (to drop a decoration such as an icon).
   display: { check: (v, ctx) => { const k = v.trim().toLowerCase(); return ctx.pseudo ? (['none', 'inline', 'inline-block', 'block'].includes(k) ? k : null) : null; } },
   // content: a short plain string (quotes optional in JSON), only on ::before / ::after. No attr(), url(), counters.

@@ -64,6 +64,10 @@ const state = {
   storedThemeNames: new Set(),
   docCss: '',
   docPrint: defaultPrint(),
+  allowUnsafe: false,
+  unsafeAll: false,
+  unsafeUrls: new Set(),
+  unsafeDoc: null,
 };
 
 // ---------------------------------------------------------------------------
@@ -1338,11 +1342,18 @@ export function showDocument(src, name, origin = 'viewer') {
   state.docPicked = !!state.docTheme && !['default'].includes(String(res.theme || '').toLowerCase());
   state.docCss = res.css || '';
   state.docPrint = res.print || defaultPrint();
+  state.allowUnsafe = !!res.allowUnsafe;
+  if (state.unsafeDoc !== state.src) {
+    state.unsafeAll = false;
+    state.unsafeUrls = new Set();
+    state.unsafeDoc = state.src;
+  }
   refreshThemeCss();
   applyPrintSettings();
   const doc = $('#vd-doc');
   doc.innerHTML = res.html;
   resolveRelativeUrls(doc, state.context.bases);
+  gateRemoteResources(doc);
   markMissingImages(doc);
   enhance(doc);
   $('#vd-empty').hidden = true;
@@ -2175,6 +2186,62 @@ async function printDocument() {
     try { await renderMermaid(doc); } catch { /* print the fallback */ }
   }
   window.print();
+}
+
+function isRemoteResource(src) {
+  if (!/^https?:/i.test(src || '')) return false;
+  try {
+    return new URL(src).origin !== new URL(window.location.href).origin;
+  } catch {
+    return true;
+  }
+}
+
+function renderUnsafeBar(blocked) {
+  const bar = $('#vd-unsafe');
+  if (!bar) return;
+  if (!state.allowUnsafe || !blocked.length) {
+    bar.hidden = true;
+    bar.innerHTML = '';
+    return;
+  }
+  bar.hidden = false;
+  const items = blocked.map((url, i) => `<li><code>${url.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</code> <button type="button" class="vd-btn" data-vd-load="${i}">Load this one</button></li>`).join('');
+  bar.innerHTML = `<strong>This document asked to load remote resources.</strong> Nothing loads until you allow it. Approval lasts only for this view.<ul>${items}</ul><button type="button" class="vd-btn" id="vd-unsafe-all">Allow all for this doc</button>`;
+  bar.querySelectorAll('[data-vd-load]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const url = blocked[Number(btn.getAttribute('data-vd-load'))];
+      if (url) state.unsafeUrls.add(url);
+      showDocument(state.src, state.name);
+    });
+  });
+  const all = bar.querySelector('#vd-unsafe-all');
+  if (all) all.addEventListener('click', () => {
+    state.unsafeAll = true;
+    showDocument(state.src, state.name);
+  });
+}
+
+// Local and embedded documents never load remote images unless the document
+// declares allow-unsafe: true and the reader approves each URL for this view.
+// A ?src= document is already remote, so its own images still load.
+function gateRemoteResources(root) {
+  const remoteDoc = state.context && (state.context.kind === 'src' || state.context.kind === 'external');
+  const blocked = [];
+  if (remoteDoc) {
+    renderUnsafeBar([]);
+    return;
+  }
+  for (const img of $$('img', root)) {
+    const src = (img.getAttribute('src') || '').trim();
+    if (!isRemoteResource(src)) continue;
+    if (state.allowUnsafe && (state.unsafeAll || state.unsafeUrls.has(src))) continue;
+    img.setAttribute('data-vd-remote', src);
+    img.removeAttribute('src');
+    img.classList.add('vd-img-blocked');
+    blocked.push(src);
+  }
+  renderUnsafeBar(blocked);
 }
 
 function initPrint() {

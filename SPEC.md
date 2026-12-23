@@ -862,12 +862,16 @@ section   cols=auto|1-4 theme=NAME density=compact|comfortable|spacious style=NA
                                                              no density= = inherits document/theme/viewer density;
                                                              cols= puts direct children side by side (title spans)
 pagebreak (none)                                             page break: dashed divider on screen, new page on paper
+lines     rows=1-12                                          ruled writing box; default 3 lines
 PHONES   cards and metrics: cols= is a maximum, at most 2 per row; mobile=scroll = one swipeable row;
          section cols= stacks to one column
 ALIASES  ::: note|info|tip|success|warning|danger = callout X; error|critical = callout danger; alert|admonition = callout
 BADGE    [Done]{.badge .green}   [Draft]{.badge}    its own line, no "Status:" label; look = theme tokens
 COLOR    [text]{.red}   COLOR = any CSS named color; core red|green|yellow|blue|purple|gray = theme tokens (amber = yellow)
-BUILTIN  badge, the color names, bold, highlight, up, down, flat (plus theme-defined class words)
+BUILTIN  badge, the color names, bold, highlight, line, fill, icon, up, down, flat (plus theme-defined class words)
+LINE     []{.line}  []{.line .short}  []{.line .long}     write-in underline
+FILL     [Sat]{.fill .yellow}   header tints the column; body cell tints that cell; prose is a highlight
+ICON     []{.icon .sun}         decorative built-in icon, aria-hidden
 DELTA    [+8%]{.up .green}  [-0.4%]{.down .green}  [0%]{.flat}   arrow and color both explicit
 MARK     [really important]{.highlight}
 TOOLTIP  [term](# "definition")      FOOTNOTE text[^1] ... [^1]: Source
@@ -1045,6 +1049,16 @@ Print colour: the viewer sets `print-color-adjust: exact` so the active theme's 
 `::: pagebreak` (closed with `:::`) is a thin dashed divider on screen and `break-after: page` when printing. Headings stay with the following content. Cards, callouts, figures, tables, steps and Mermaid or chart blocks avoid splitting across pages. Diagrams, SVG, images and wide tables scale to the printable width; tall diagrams are capped so they stay on the page.
 
 The viewer and `/edit` toolbars include **Print / PDF**, which applies the active print settings and opens the browser print dialog (Save as PDF).
+
+Fill-in lines: `[]{.line}` draws a write-in underline; `.short` and `.long` change the width. `::: lines rows=N` draws a ruled writing box with N lines (1 to 12).
+
+`[text]{.fill .yellow}` tints a table header's whole column, a body cell, or a prose highlight. Named `style=` maps may use the same `fill` word.
+
+`[]{.icon .sun}` draws a decorative built-in icon (`aria-hidden`). The icon set is a small Lucide subset (ISC); documents never supply SVG.
+
+Themes may set `heading-font: rounded` or `font: friendly` to use the bundled OFL faces Fredoka and Nunito. `vdocmd open --font FILE` and `node scripts/build-viewer.js --font FILE` embed a local font file in the built HTML.
+
+Front matter `allow-unsafe: true` lets the viewer offer blocked remote resources. The warning bar lists each URL with **Load this one** and **Allow all for this doc**. Approval lasts only for the current view and is never stored. Without that declaration, a local document never loads remote images and nothing is offered.
 
 Everyday printable samples live in [`docs/samples/printables/`](docs/samples/printables/): a kids' chore chart, a landscape weekly schedule, a sea otter info sheet and a two-page road-trip checklist.
 
@@ -1436,6 +1450,15 @@ Full control; needs one more on-call engineer.
 <!-- sample: pagebreak -->
 ```text
 ::: pagebreak
+:::
+```
+<!-- end -->
+
+<!-- sample: lines -->
+```text
+Name: []{.line .long}
+
+::: lines rows=3
 :::
 ```
 <!-- end -->

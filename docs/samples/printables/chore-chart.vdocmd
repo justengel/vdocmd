@@ -8,26 +8,28 @@ print:
   page-numbers: false
 ---
 
-# Kids' chore and reward chart
+# Chore and reward chart
 
-Week of _______________　　Name: _______________
+[]{.icon .star} Color in a circle every time a chore is done.
 
-Mark a box when a chore is done. Stars count as a great job.
+Name: []{.line .long}　　Week of: []{.line .long}
 
-| Chore | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+| Chore | Mon | Tue | Wed | Thu | Fri | [Sat]{.fill .yellow} | [Sun]{.fill .yellow} |
 |---|---|---|---|---|---|---|---|
-| Make bed | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Put toys away | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Feed pet | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Set the table | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Clear dishes | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Pack school bag | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Read 20 minutes | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Kindness act | ☆ | ☆ | ☆ | ☆ | ☆ | ☆ | ☆ |
+| []{.icon .bed} **Make my bed** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .tooth} **Brush my teeth** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .sparkles} **Put my toys away** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .paw} **Feed the dog** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .utensils} **Set the table** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .book} **Read for 20 minutes** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .shirt} **Clothes in the hamper** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .plant} **Water the plants** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ::: callout success
-### Reward goal
-Earn **25 marks** this week for family game night and a pick of the weekend activity. Stars count as two marks.
+### My reward goal
+Stars I need this week: []{.line .short}
 
-Progress: ______ / 25　　Parent initials: __________
+My reward will be: []{.line .long}
+
+[]{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star}
 :::

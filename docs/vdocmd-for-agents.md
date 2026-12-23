@@ -265,6 +265,18 @@ A page break for printing. On screen it is a thin dashed divider; on paper the n
 :::
 ~~~
 
+### lines
+
+A ruled writing box with N lines for handwriting. rows=1..12; default 3.
+
+- rows (int 1-12): how many ruled lines to draw (1 to 12)
+- style (styles): named table-cell style(s) from front matter: style=name, style=a,b or style=name:Column
+
+~~~text
+::: lines rows=3
+:::
+~~~
+
 Aliases: note = callout note; info = callout info; tip = callout tip; success = callout success; warning = callout warning; danger = callout danger; error = callout danger; critical = callout danger; alert = callout; admonition = callout.
 
 ## Hidden header
@@ -282,6 +294,7 @@ Optional YAML between --- lines at the top (after the hidden header, if any). It
 - theme: a theme name or ./relative path
 - styles: named table-cell styles (see style=)
 - print: optional print setup: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light
+- allow-unsafe: opt in to a viewer warning bar for remote resources; without it remote images on a local document never load and nothing is offered
 
 ~~~text
 ---
@@ -295,6 +308,7 @@ print:
   margins: normal
   page-numbers: false
   theme: keep
+allow-unsafe: true
 ---
 ~~~
 
@@ -359,6 +373,24 @@ theme: slate
 ---
 ~~~
 
+- line: A write-in underline. .short and .long change the width.
+
+~~~text
+Name: []{.line .long}
+~~~
+
+- fill: A color fill. In a table header it tints the whole column; in a body cell it tints that cell; in prose it is a highlight.
+
+~~~text
+[Sat]{.fill .yellow}
+~~~
+
+- icon: A decorative built-in icon. The icon is aria-hidden.
+
+~~~text
+[]{.icon .sun}
+~~~
+
 ## Extensions
 
 A ::: name with a hyphen is an extension block. Props are key=value on the opener; the body stays plain Markdown, so the document still reads well without the extension.
@@ -397,11 +429,11 @@ A document names a theme with front matter `theme: NAME`. It never contains CSS.
 
 ### Tokens
 
-Colors are `#rgb`, `#rrggbb` or `rgb(r, g, b)`. Page tokens: `bg`, `surface`, `surface-2`, `text`, `muted`, `border`, `accent`, `accent-soft`, `on-accent`, `font`, `mono-font`, `radius`, `density`, `dark`. Semantic and palette tokens each have a `-bg` pair. Badge tokens: `badge-shape`, `badge-style`, `badge-size`, `badge-weight`, `badge-case`. Extra tokens: `check-shape` (`circle` \| `rounded` \| `square`), `check-size`, `heading-font`, `heading-weight`, `base-size` (at least 14px), `line-height` (1.2 to 2), `content-width` (320px to 1400px), `callout-style` (`stripe` \| `outline` \| `soft`).
+Colors are `#rgb`, `#rrggbb` or `rgb(r, g, b)`. Page tokens: `bg`, `surface`, `surface-2`, `text`, `muted`, `border`, `accent`, `accent-soft`, `on-accent`, `font`, `mono-font`, `radius`, `density`, `dark`. Semantic and palette tokens each have a `-bg` pair. Badge tokens: `badge-shape`, `badge-style`, `badge-size`, `badge-weight`, `badge-case`. Extra tokens: `check-shape` (`circle` \| `rounded` \| `square`), `check-size`, `heading-font` (a font list, or `rounded` / `friendly` for the bundled OFL faces), `heading-weight`, `base-size` (at least 14px), `line-height` (1.2 to 2), `content-width` (320px to 1400px), `callout-style` (`stripe` \| `outline` \| `soft`).
 
 ### Styles
 
-`styles` maps a selector to allowlisted properties. Selectors may use document tags (`h1`, `p`, `li`, `table`, `th`, `td`, `img`, …), document classes (`.vd-callout`, `.vd-child`, `.vd-task`, `.vd-check`, …), exact attributes (`[data-tone="tip"]`, `[data-checked="true"]`), and `::before`, `::after` or `::marker`. Values are parsed and written out again. Allowed properties include color, background, border, radius, shadow, padding, margin, gap, font, size, weight, line-height, text-align, width, height, opacity (0.4 to 1), list-style, table layout, outline, object-fit, and break-before/after/inside. `content` is only allowed on those pseudo-elements, as a short plain string.
+`styles` maps a selector to allowlisted properties. Selectors may use document tags (`h1`, `p`, `li`, `table`, `th`, `td`, `img`, …), document classes (`.vd-callout`, `.vd-child`, `.vd-task`, `.vd-check`, `.vd-line`, `.vd-icon`, `.vd-fill`, …), exact attributes (`[data-tone="tip"]`, `[data-checked="true"]`), and `::before`, `::after` or `::marker`. Values are parsed and written out again. Allowed properties include color, background, border, radius, shadow, padding, margin, gap, font, size, weight, line-height, text-align, width, height, opacity (0.4 to 1), list-style, table layout, outline, object-fit, columns (1 to 4), and break-before/after/inside. `content` is only allowed on those pseudo-elements, as a short plain string.
 
 Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-events`, `cursor`, `display: none` on real content, `url()`, `attr()`, `@import`, `expression`. `light`, `dark` and `print` sections may set tokens and styles; `print` compiles inside `@media print`.
 
@@ -430,7 +462,7 @@ Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-e
 - W204: Invalid option value; default used. Fix: use one of the allowed values.
 - W206: Words on the opener are not rendered; put the title in the body. Fix: move the words into the body as a "### Title" heading.
 - W208: Bare value; write key=value. Fix: write the bare word as key=value.
-- W209: Unknown span word. Fix: use badge, a color name, bold, highlight, up, down, flat or a theme class word.
+- W209: Unknown span word. Fix: use badge, a color name, bold, highlight, line, fill, icon, up, down, flat or a theme class word.
 - W211: Progress value is not N% or a/b. Fix: write the progress value as N% or a/b.
 - W213: Metric has an empty value. Fix: put the value before the span, or use the "+++ Label" tile form.
 - W214: A style can't be read (bad YAML, unknown class word, undefined style, misplaced style fence). Fix: fix the style YAML or class words, or move the style fence to the top of its block.
@@ -438,6 +470,7 @@ Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-e
 - W216: A span names a style that has no entry for that text. Fix: add an entry for that text to the style, or use another style.
 - W217: Theme not found or not allowed; the default theme is used. Fix: use a built-in theme name or a ./NAME.theme.json next to the document.
 - W218: A print: setting can't be read (bad YAML, unknown key or invalid value); the default is used. Fix: use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light.
+- W219: allow-unsafe is not true or false. Fix: write allow-unsafe: true or allow-unsafe: false.
 - W301: Blocks nested more than 2 levels deep. Fix: flatten the nesting to at most 2 levels.
 - W302: +++ is only a title or child marker on the first body line or in child blocks. Fix: only use +++ on the first body line or in cards, tabs, compare and board.
 - W303: "--- Label" is not a child marker; write "+++ Label". Fix: write "+++ Label" instead of "--- Label".

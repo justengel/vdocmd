@@ -7,6 +7,7 @@
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 import vdocmdPlugin, { extensionData } from './plugin.js';
+import { mountIcons } from './icons.js';
 
 // markdown-it runs with html:false, so documents cannot write tags; this is the
 // second line of defence. Markdown and the vdocmd plugin never emit SVG, MathML,
@@ -88,12 +89,13 @@ export function render(src, opts = {}) {
   const raw = md.renderer.render(tokens, md.options, env);
   const sc = env.vdocmd;
   return {
-    html: sanitize(raw),
+    html: mountIcons(sanitize(raw)),
     warnings: sc ? sc.warnings : [],
     theme: sc ? sc.theme : null,
     themes: sc ? sc.themes.map((r) => ({ ref: r.ref, id: r.id, origin: r.origin, classes: r.theme ? Object.keys(r.theme.classes) : [] })) : [],
     css: sc ? sc.themeCss : '',
     print: sc && sc.frontMatter && sc.frontMatter.print ? sc.frontMatter.print : { size: 'letter', orientation: 'portrait', margins: 'normal', pageNumbers: false, theme: 'keep' },
+    allowUnsafe: !!(sc && sc.frontMatter && sc.frontMatter.allowUnsafe),
     extensions: sc ? extensionBlocks(tokens, env, sanitize) : [],
   };
 }

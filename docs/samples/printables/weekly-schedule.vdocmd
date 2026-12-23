@@ -8,29 +8,24 @@ print:
   page-numbers: false
 ---
 
-# Family weekly schedule
+# Our family week
 
-Week of _______________
+Who is doing what, and when. Week of: []{.line .long}
 
-|  | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+[School]{.badge .blue} [Sports]{.badge .green} [Family]{.badge .purple} [Chores]{.badge .yellow} [Fun]{.badge .red} [Appointments]{.badge .gray}
+
+|  | Mon | Tue | Wed | Thu | Fri | [Sat]{.fill .yellow} | [Sun]{.fill .yellow} |
 |---|---|---|---|---|---|---|---|
-| Morning | School run | School run | School run | School run | School run | Pancakes | Slow start |
-| Afternoon | Piano | Library | Soccer | Art club | Park | Errands | Bike ride |
-| Evening | Homework | Tacos | Leftovers | Pizza night | Movie | Grill | Prep lunches |
+| []{.icon .sun} Morning | [School]{.badge .blue} | [School]{.badge .blue} | [School]{.badge .blue} | [School]{.badge .blue} | [School]{.badge .blue} | [Pancakes]{.badge .yellow} | [Brunch]{.badge .purple} |
+| []{.icon .cloud} Afternoon | [Soccer]{.badge .green} | [Piano]{.badge .red} | [Playdate]{.badge .red} | [Soccer]{.badge .green} | [Tidy rooms]{.badge .yellow} | [Market]{.badge .purple} | [Bike ride]{.badge .purple} |
+| []{.icon .moon} Evening | [Tacos]{.badge .purple} | [Pasta]{.badge .purple} | [Science club]{.badge .red} | [Pizza]{.badge .purple} | [Movie]{.badge .red} | [BBQ]{.badge .purple} | [Plan the week]{.badge .yellow} |
 
 ::: cards cols=2
-### Meals
-- Mon: sheet-pan chicken
-- Tue: tacos
-- Wed: leftovers
-- Thu: pizza night
-- Fri: breakfast for dinner
-- Sat: grill
-- Sun: soup and bread
+### Meal ideas
+::: lines rows=3
+:::
 
-### Notes
-- Picture day Thursday
-- Library books due Tuesday
-- Soccer cleats in the car
-- Sunday: pack lunches and charge devices
+### Notes and reminders
+::: lines rows=3
+:::
 :::

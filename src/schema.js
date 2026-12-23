@@ -100,6 +100,10 @@ export const BLOCKS = {
     style: STYLE,
   },
   pagebreak: {},
+  lines: {
+    rows: { type: 'int', min: 1, max: 12, default: 3 },
+    style: STYLE,
+  },
 };
 
 // Every option key known to any block, plus the implicit first key `block`.
@@ -362,8 +366,8 @@ export function validateOptions(type, known, aliasTone, opts, warn) {
       }
       case 'int': {
         const v = String(raw);
-        if (/^\d+$/.test(v) && parseInt(v, 10) >= spec.min) resolved[o.key] = parseInt(v, 10);
-        else warn('W204', `invalid value "${raw}" for ${o.key} (expected a whole number); ignored`);
+        if (/^\d+$/.test(v) && parseInt(v, 10) >= spec.min && (spec.max == null || parseInt(v, 10) <= spec.max)) resolved[o.key] = parseInt(v, 10);
+        else warn('W204', `invalid value "${raw}" for ${o.key} (expected a whole number${spec.max != null ? ' from ' + spec.min + ' to ' + spec.max : ''}); ignored`);
         canonical.push(`${o.key}=${v}`);
         break;
       }

@@ -406,6 +406,18 @@ function renderBlock(state, b) {
       if (hasContent(lines, start, end)) tokenizeRange(state, start, end);
       return;
     }
+    case 'lines': {
+      const rows = Math.min(12, Math.max(1, Number(o.rows) || 3));
+      pushHtml(state, `<div class="vd-block vd-lines"${base({ 'data-rows': String(rows), 'data-style': styleAttr, role: 'img', 'aria-label': rows + ' writing lines' })}>`);
+      if (hasContent(lines, start, end)) {
+        pushHtml(state, '<div class="vd-lines-label">');
+        tokenizeRange(state, start, end);
+        pushHtml(state, '</div>');
+      }
+      for (let i = 0; i < rows; i++) pushHtml(state, '<div class="vd-line-row" aria-hidden="true"></div>');
+      pushHtml(state, '</div>');
+      return;
+    }
     case 'section': {
       // cols=N puts the section's direct children side by side (the title
       // spans every column); cols=auto fits as many columns as the width allows
@@ -567,12 +579,56 @@ export function extensionData(tokens) {
   return out;
 }
 
+// .fill in a header cell tints the whole column; in a body cell tints that cell.
+function fillOf(inline) {
+  if (!inline || !inline.children) return null;
+  for (const c of inline.children) {
+    if (c.type === 'vdocmd_span_open' && c.meta && c.meta.fill) return c.meta.color || 'yellow';
+  }
+  return null;
+}
+
+function applyFill(state) {
+  const toks = state.tokens;
+  let table = null;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.type === 'table_open') {
+      table = { col: 0, body: false, cols: {} };
+      continue;
+    }
+    if (!table) continue;
+    if (t.type === 'table_close') {
+      table = null;
+      continue;
+    }
+    if (t.type === 'tbody_open') table.body = true;
+    if (t.type === 'tr_open') table.col = 0;
+    if (t.type === 'th_close' || t.type === 'td_close') table.col++;
+    if (t.type !== 'inline' || i === 0) continue;
+    const prev = toks[i - 1];
+    if (prev.type !== 'th_open' && prev.type !== 'td_open') continue;
+    const color = fillOf(t);
+    if (!table.body && color) table.cols[table.col] = color;
+    const colColor = table.cols[table.col];
+    if (colColor) {
+      prev.attrJoin('class', 'vd-fill-col');
+      prev.attrSet('data-fill', colColor);
+    }
+    if (table.body && color) {
+      prev.attrJoin('class', 'vd-fill-cell');
+      prev.attrSet('data-fill', color);
+    }
+  }
+}
+
 function postRule(state) {
   const sc = state.env.vdocmd;
   const toks = state.tokens;
   if (sc.sourceMap) markTopLevel(state, sc);
   // named styles, style fences, inline lookups, theme class words, W209
   applyStyles(state, sc);
+  applyFill(state);
   for (const t of toks) {
     if (t.type !== 'inline' || !t.children) continue;
     const ch = t.children;

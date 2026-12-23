@@ -407,7 +407,7 @@ function walkOwn(b, lines, info, visit) {
 function analyze(b, lines, info, warn) {
   if (!b.known || b.overNested) return;
   // A page break has no title: leftover body lines stay content after the divider.
-  if (b.type === 'pagebreak') return;
+  if (b.type === 'pagebreak' || b.type === 'lines') return;
   const own = []; // { i, li } top-level non-blank own lines
   const setext = [];
   walkOwn(b, lines, info, (i, li, top, prevPara) => {

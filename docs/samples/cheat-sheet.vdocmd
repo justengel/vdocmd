@@ -26,6 +26,17 @@ Task lists use real Markdown boxes:
 - [ ] Pack the bag
 - [x] Read the chart
 
+Write-in lines, fills and icons:
+
+Name: []{.line .long}
+
+[Sat]{.fill .yellow}
+
+[]{.icon .sun} Morning
+
+::: lines rows=3
+:::
+
 ## Theme class words
 
 Theme class word: [Launch day]{.brand} and [Launch]{.badge .brand}.

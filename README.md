@@ -25,7 +25,7 @@ Plain text in, rich UI out. **vdoc Markdown** is a lightweight Markdown extensio
 - **Nothing implied.** Values, numbers and dates are shown exactly as written. No automatic status colors, derived arrows or guessed titles.
 - **Readable on GitHub.** Plain text stays readable; tables, lists and headings render normally.
 - **Safe by design.** Documents never run code: raw HTML shows as text and all output is sanitized.
-- **Prints cleanly.** Theme colors stay on the page, diagrams scale to the paper, and **Print / PDF** saves a PDF. Optional `print:` front matter sets letter or A4, orientation, margins and page numbers.
+- **Prints cleanly.** Theme colors stay on the page, diagrams scale to the paper, and **Print / PDF** saves a PDF. Optional `print:` front matter sets letter or A4, orientation, margins and page numbers. Printables can use write-in lines, column fills, built-in icons and the playful theme.
 
 ```text
 ::: board
