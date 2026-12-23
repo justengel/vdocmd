@@ -1,0 +1,14 @@
+[[decision]]
+id = "print-lines-fill-icons-unsafe"
+rule = "[]{.line} draws a write-in underline; .short and .long change the width. ::: lines rows=N draws a ruled writing box. [text]{.fill .color} tints a table header column, a body cell, or prose. []{.icon .name} draws a decorative built-in Lucide icon. Themes may name heading-font rounded or font friendly for the bundled OFL faces. Remote images are always blocked and always listed in the Safety panel until the reader allows them. Approval lasts only for the current view unless Remember for this document or Always allow remote resources is on. The obsolete allow-unsafe key is ignored with W219."
+why = "Printable sheets need blanks, column tints, icons and a rounded heading face without letting documents supply CSS or silently fetch the network."
+explain = "Write []{.line} for a blank, ::: lines rows=3 for a writing box, [Sat]{.fill .yellow} to tint a weekend column, and []{.icon .sun} for a decorative icon. Remote images stay blocked until the reader allows them in the Safety panel."
+decided_by = "agent"
+impact = "medium"
+test = "tests/print-features.test.js::always blocks a remote image and reports it in the Safety panel"
+examples = [{ chosen = "Name: []{.line .long}", lang = "vdocmd" }, { chosen = "[]{.icon .sun}", lang = "vdocmd" }]
+
+[[decision.rejected]]
+value = "load-remote-by-default"
+why = "Load remote images and fonts unless the reader opts out. Convenient, but an undeclared document could fetch the network without asking."
+patch = "print-lines-fill-icons-unsafe.load-remote-by-default.patch"

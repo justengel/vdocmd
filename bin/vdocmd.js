@@ -26,7 +26,7 @@ const USAGE = `usage:
   vdocmd lint <file> [--theme FILE]
   vdocmd lint <NAME.theme.json>
   vdocmd render <file> [--theme FILE] [-o out.html]
-  vdocmd open <file> [--browser brave|chrome|edge|firefox|<path>] [--watch] [--no-open]
+  vdocmd open <file> [--browser brave|chrome|edge|firefox|<path>] [--watch] [--no-open] [--font FILE]
   vdocmd register | vdocmd unregister   (.vdocmd file association for this user; Windows, Linux)
   vdocmd ext pack <folder> [-o NAME.vdocmd-ext.json]
   vdocmd ext add <folder | NAME.vdocmd-ext.json> [--replace]
@@ -39,11 +39,13 @@ async function openMain(rest) {
   let browser = null;
   let watching = false;
   let launchBrowser = true;
+  const fonts = [];
   const files = [];
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === '--browser') browser = rest[++i];
     else if (a.startsWith('--browser=')) browser = a.slice('--browser='.length);
+    else if (a === '--font' && rest[i + 1]) fonts.push(rest[++i]);
     else if (a === '--watch') watching = true;
     else if (a === '--no-open') launchBrowser = false;
     else if (a.startsWith('-')) { process.stderr.write(`vdocmd open: unknown option ${a}\n` + USAGE + '\n'); return 2; }
@@ -59,7 +61,7 @@ async function openMain(rest) {
   }
   const { openDocument } = await import('../src/open-node.js');
   try {
-    await openDocument(files[0], { browser, watch: watching, launchBrowser, log: (m) => process.stdout.write(m + '\n') });
+    await openDocument(files[0], { browser, watch: watching, launchBrowser, fonts, log: (m) => process.stdout.write(m + '\n') });
   } catch (e) {
     process.stderr.write(`vdocmd: ${e.message}\n`);
     return 1;

@@ -17,6 +17,7 @@
   <span class="vd-spacer"></span>
   <button type="button" class="vd-btn" id="vd-open" title="Open a .vdocmd or .md file from this computer">+ Open</button>
   <button type="button" class="vd-btn vd-share" id="vd-share" aria-haspopup="dialog" aria-controls="vd-share-dialog" aria-label="Share" title="Share a link to this document"><svg class="vd-share-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 1.5v8M5 4.5l3-3 3 3M3.5 7.5v6h9v-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vd-share-label">Share</span></button>
+  <button type="button" class="vd-btn" id="vd-print" title="Print or save as PDF">Print / PDF</button>
   <input type="file" id="vd-file" accept=".vdocmd,.md,.markdown,.json,text/markdown,text/plain" multiple hidden>
   <input type="file" id="vd-theme-file" accept=".json,application/json" multiple hidden>
   <button type="button" class="vd-btn" id="vd-view-source" aria-pressed="false" title="Show the plain .vdocmd text of this page" hidden>View source</button>
@@ -41,6 +42,7 @@
           <option value="slate">slate</option>
           <option value="warm">warm</option>
           <option value="dark">dark</option>
+          <option value="playful">playful</option>
         </select>
       </label>
       <div class="vd-set-row">
@@ -71,7 +73,28 @@
           <label><input type="radio" name="vd-fontsize" value="large"><span>Large</span></label>
         </div>
       </fieldset>
+      <fieldset class="vd-set-group">
+        <legend>Print style</legend>
+        <div class="vd-seg" id="vd-print-theme">
+          <label><input type="radio" name="vd-print-theme" value="keep" checked><span>Keep colors</span></label>
+          <label><input type="radio" name="vd-print-theme" value="light"><span>Ink-saver</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="vd-set-group">
+        <legend>Orientation</legend>
+        <div class="vd-seg" id="vd-print-orient">
+          <label><input type="radio" name="vd-print-orient" value="auto" checked><span>Auto</span></label>
+          <label><input type="radio" name="vd-print-orient" value="portrait"><span>Portrait</span></label>
+          <label><input type="radio" name="vd-print-orient" value="landscape"><span>Landscape</span></label>
+        </div>
+      </fieldset>
       <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-source-setting"><span>Show source toggles</span></label>
+      <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-remote-always"><span>Always allow remote resources</span></label>
+      <p class="vd-theme-note">Remote images can show that you opened this document.</p>
+      <div class="vd-set-row"><button type="button" class="vd-btn" id="vd-remote-clear">Clear remembered approvals</button></div>
+      <div class="vd-set-row">
+        <button type="button" class="vd-btn" id="vd-install-app">Install app</button>
+      </div>
       <div class="vd-set-row">
         <button type="button" class="vd-btn" id="vd-guide" title="Every block, option, extension and warning code in this viewer (also ?help)">Format guide</button>
       </div>
@@ -80,8 +103,20 @@
   </details>
 </header>
 <aside class="vd-lint" id="vd-lint" hidden aria-labelledby="vd-lint-title">
-  <div class="vd-lint-head"><h2 id="vd-lint-title">Lint warnings</h2><button type="button" class="vd-btn" id="vd-lint-close">Close</button></div>
-  <ol class="vd-lint-list" id="vd-lint-list"></ol>
+  <div class="vd-lint-head"><h2 id="vd-lint-title">Warnings</h2><button type="button" class="vd-btn" id="vd-lint-close">Close</button></div>
+  <section class="vd-safety" id="vd-safety" hidden>
+    <div class="vd-safety-head">
+      <h3>Safety</h3>
+      <button type="button" class="vd-btn" id="vd-safety-load-all">Load all</button>
+      <button type="button" class="vd-btn" id="vd-safety-ignore-all">Ignore all</button>
+    </div>
+    <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-safety-remember"><span>Remember for this document</span></label>
+    <ul class="vd-safety-list" id="vd-safety-list"></ul>
+  </section>
+  <section class="vd-syntax" id="vd-syntax">
+    <h3>Syntax</h3>
+    <ol class="vd-lint-list" id="vd-lint-list"></ol>
+  </section>
 </aside>
 <main class="vd-main">
   <div class="vd-message" id="vd-message" role="status" hidden></div>
@@ -93,7 +128,7 @@
     <p class="vd-muted">Is the file on GitHub or the web? Use <strong>Share</strong> to make a link that opens it here.</p>
   </section>
 </main>
-<div class="vd-install-hint" id="vd-install-hint" role="note" hidden><span>Install vdoc Markdown to open .vdocmd files with a double-click.</span> <button type="button" class="vd-btn" data-vd-install>Install</button> <button type="button" class="vd-btn vd-install-close" data-vd-install-dismiss aria-label="Dismiss">&#x2715;</button></div>
+<div class="vd-install-hint" id="vd-install-hint" role="note" hidden><span>Install vdoc Markdown to open .md and .vdocmd files from Open with.</span> <button type="button" class="vd-btn" data-vd-install>Install</button> <button type="button" class="vd-btn vd-install-close" data-vd-install-dismiss aria-label="Dismiss">&#x2715;</button></div>
 <div class="vd-drop" aria-hidden="true"><div>Drop to open</div></div>
 <dialog class="vd-dialog" id="vd-ext-confirm" aria-labelledby="vd-ext-confirm-title">
   <h2 id="vd-ext-confirm-title">Install extension?</h2>

@@ -8,7 +8,7 @@
 
 import DOMPurify from 'dompurify';
 import { render, makeSanitizer } from '../src/render.js';
-import { resolveThemeRef, validateTheme, compileThemeCss, themeIdOf, builtinThemeName, checkThemeImport } from '../src/themes.js';
+import { resolveThemeRef, validateTheme, compileThemeCss, themeIdOf, builtinThemeName, checkThemeImport, BUILTIN_THEME_JSON } from '../src/themes.js';
 import { classifySrc, shareLink } from '../src/src-param.js';
 import { safeUrl } from '../src/render.js';
 import { SITE_URL } from '../src/site.js';
@@ -17,6 +17,7 @@ import { describeFormat, describeMarkdown } from '../src/describe.js';
 import { initPwa, siblingReferences } from './pwa.js';
 import { initAutoHideToolbar } from './toolbar.js';
 import { BUILTIN_THEMES } from '../src/themes.js';
+import { defaultPrint, pageCss, PRINT_THEMES } from '../src/print.js';
 
 // Operator settings fixed in the page's <head> by the build (§8 of the V2
 // proposal): a document or a URL can't change them.
@@ -32,6 +33,10 @@ const LS_DENSITY = 'vdocmd:density'; // compact | comfortable | spacious
 const LS_FONT = 'vdocmd:font-size'; // small | medium | large
 const LS_FILE_THEMES = 'vdocmd:themes';
 const LS_SOURCE = 'vdocmd:source-toggles';
+const LS_PRINT_THEME = 'vdocmd:print-theme'; // keep | light; unset = follow the document
+const LS_PRINT_ORIENT = 'vdocmd:print-orient'; // auto | portrait | landscape
+const LS_REMOTE_ALWAYS = 'vdocmd:remote-always'; // '1' when Always allow remote resources is on
+const LS_REMOTE_OK = 'vdocmd:remote-ok'; // remembered per-document URL approvals
 const BARE_THEME_RE = /^[a-z0-9][\w-]*$/;
 
 const sanitize = makeSanitizer(DOMPurify);
@@ -60,6 +65,12 @@ const state = {
   // names in fileThemes that came from this browser's storage (imported)
   storedThemeNames: new Set(),
   docCss: '',
+  docPrint: defaultPrint(),
+  unsafeAll: false,
+  unsafeUrls: new Set(),
+  unsafeDoc: null,
+  safetyIgnored: false,
+  safetyItems: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -158,6 +169,7 @@ function refreshThemeCss() {
     document.head.append(el);
   }
   let css = '';
+  for (const [k, json] of Object.entries(BUILTIN_THEME_JSON)) css += compileThemeCss(k, validateTheme(json));
   for (const [k, json] of state.fileThemes) {
     const id = themeIdOf(k);
     if (id && BARE_THEME_RE.test(k)) css += compileThemeCss(id, validateTheme(json));
@@ -1185,25 +1197,65 @@ function rerenderMermaid() {
 // ---------------------------------------------------------------------------
 // lint panel
 
+function syntaxWarnings() {
+  return [...state.warnings, ...state.notes];
+}
+
+function warnLabel(safety, syntax) {
+  if (!safety && !syntax) return '0 warnings';
+  return `${safety} safety · ${syntax} syntax`;
+}
+
 function updateWarnings() {
   const btn = $('#vd-warn');
   const panel = $('#vd-lint');
   if (!btn || !panel) return;
-  const all = [...state.warnings, ...state.notes];
-  const n = all.length;
-  btn.textContent = n === 1 ? '1 warning' : `${n} warnings`;
-  // phones show just the count (CSS reads data-count; the text stays the label)
+  const syntax = syntaxWarnings();
+  const safety = state.safetyItems || [];
+  const n = syntax.length + safety.length;
+  btn.textContent = warnLabel(safety.length, syntax.length);
   btn.setAttribute('data-count', String(n));
-  btn.classList.toggle('has-warnings', n > 0);
+  btn.setAttribute('data-safety', String(safety.length));
+  btn.setAttribute('data-syntax', String(syntax.length));
+  btn.classList.toggle('has-warnings', syntax.length > 0);
+  btn.classList.toggle('has-safety', safety.length > 0 && !state.safetyIgnored);
+  btn.classList.toggle('safety-ignored', safety.length > 0 && state.safetyIgnored);
+  const safetyBox = $('#vd-safety', panel);
+  const safetyList = $('#vd-safety-list', panel);
+  if (safetyBox && safetyList) {
+    safetyBox.hidden = safety.length === 0;
+    safetyList.replaceChildren();
+    for (const item of safety) {
+      const li = document.createElement('li');
+      const url = document.createElement('code');
+      url.textContent = item.url;
+      li.append(url);
+      if (item.loaded) {
+        const loaded = document.createElement('span');
+        loaded.className = 'vd-safety-loaded';
+        loaded.textContent = 'Loaded';
+        li.append(loaded);
+      } else {
+        const btnLoad = document.createElement('button');
+        btnLoad.type = 'button';
+        btnLoad.className = 'vd-btn';
+        btnLoad.textContent = 'Load this one';
+        btnLoad.setAttribute('data-vd-load', item.url);
+        btnLoad.addEventListener('click', () => approveRemote([item.url]));
+        li.append(btnLoad);
+      }
+      safetyList.append(li);
+    }
+  }
   const listEl = $('#vd-lint-list', panel);
   listEl.replaceChildren();
-  if (!n) {
+  if (!syntax.length) {
     const li = document.createElement('li');
     li.className = 'vd-lint-ok';
-    li.textContent = 'No warnings. This document is lint-clean.';
+    li.textContent = 'No syntax warnings.';
     listEl.append(li);
   }
-  for (const w of all) {
+  for (const w of syntax) {
     const li = document.createElement('li');
     const ln = document.createElement('span');
     ln.className = 'vd-lint-line';
@@ -1217,11 +1269,11 @@ function updateWarnings() {
   }
 }
 
-function openLint() {
+function openLint(opts = {}) {
   const panel = $('#vd-lint');
   panel.hidden = false;
   $('#vd-warn').setAttribute('aria-expanded', 'true');
-  $('#vd-lint-close').focus();
+  if (opts.focus !== false) $('#vd-lint-close').focus();
 }
 function closeLint() {
   const panel = $('#vd-lint');
@@ -1332,10 +1384,21 @@ export function showDocument(src, name, origin = 'viewer') {
   // theme: default (or no theme) does not pick a theme, so Auto follows the system
   state.docPicked = !!state.docTheme && !['default'].includes(String(res.theme || '').toLowerCase());
   state.docCss = res.css || '';
+  state.docPrint = res.print || defaultPrint();
+  if (state.unsafeDoc !== state.src) {
+    state.unsafeAll = false;
+    state.unsafeUrls = new Set();
+    state.unsafeDoc = state.src;
+    state.safetyIgnored = false;
+  }
   refreshThemeCss();
+  applyPrintSettings();
   const doc = $('#vd-doc');
-  doc.innerHTML = res.html;
+  // Strip remote image URLs before the HTML is parsed, so the browser never
+  // starts a fetch that the gate would then have to undo.
+  doc.innerHTML = holdRemoteImages(res.html);
   resolveRelativeUrls(doc, state.context.bases);
+  gateRemoteResources(doc);
   markMissingImages(doc);
   enhance(doc);
   $('#vd-empty').hidden = true;
@@ -1346,6 +1409,7 @@ export function showDocument(src, name, origin = 'viewer') {
   if (fn) fn.textContent = name || '';
   applyTheme();
   updateWarnings();
+  maybeExpandSafety();
   // renderMermaid swaps each diagram <pre> for a <figure> synchronously before
   // it first awaits, so the source toggles are added after that swap.
   const drawn = renderMermaid(doc).then((r) => {
@@ -1377,12 +1441,26 @@ export function showDocument(src, name, origin = 'viewer') {
 // ---------------------------------------------------------------------------
 // external documents (?src= to GitHub, gists or another https:// address)
 
-// Relative images and links in an external document resolve against where it
-// came from: images against the fetched raw file, links against its source
-// page (for GitHub, the github.com page). The results go through the same
-// safeUrl allow-list as every document URL; anything else is removed.
+// Relative images and links resolve against where the document came from:
+// images against the fetched file, links against its source page (for GitHub,
+// the github.com page). Same-origin ?src= documents use the same rule. The
+// results go through the same safeUrl allow-list as every document URL;
+// anything else is removed. https is always allowed; http and file only when
+// they stay on the viewer's own origin (local preview).
 function resolveRelativeUrls(root, bases) {
   if (!bases) return;
+  const allowedResolved = (href) => {
+    if (!href || !safeUrl(href, true) && !safeUrl(href, false)) return false;
+    if (/^https:/i.test(href)) return true;
+    try {
+      const u = new URL(href);
+      const page = new URL(window.location.href);
+      if (u.protocol === 'file:' && page.protocol === 'file:') return u.host === page.host;
+      return u.origin === page.origin && /^(https?|file):$/.test(u.protocol);
+    } catch {
+      return false;
+    }
+  };
   const fix = (el, attr, base, image) => {
     const v = (el.getAttribute(attr) || '').trim();
     if (!v || v.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('//')) return;
@@ -1392,7 +1470,7 @@ function resolveRelativeUrls(root, bases) {
     } catch {
       /* not resolvable: removed below */
     }
-    if (out && /^https:/i.test(out) && safeUrl(out, image)) el.setAttribute(attr, out);
+    if (out && allowedResolved(out) && safeUrl(out, image)) el.setAttribute(attr, out);
     else el.removeAttribute(attr);
   };
   for (const img of $$('img[src]', root)) fix(img, 'src', bases.image, true);
@@ -1556,7 +1634,7 @@ async function openSrcParam(src) {
     const res = await fetch(info.url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
-    setContext({ kind: 'src', info });
+    setContext({ kind: 'src', info, bases: { image: info.url, link: info.url } });
     state.srcUrl = info.url;
     const name = docName(info.url);
     await showDocument(text, name);
@@ -2108,6 +2186,177 @@ function applyFontSize() {
   setRadio('vd-fontsize', v);
 }
 
+function readerPrintTheme() {
+  const v = lsGet(LS_PRINT_THEME);
+  return PRINT_THEMES.includes(v) ? v : null;
+}
+
+function resolvedPrintTheme() {
+  return readerPrintTheme() || (state.docPrint && state.docPrint.theme) || 'keep';
+}
+function readerPrintOrient() {
+  const v = lsGet(LS_PRINT_ORIENT);
+  return v === 'portrait' || v === 'landscape' ? v : 'auto';
+}
+function resolvedPrintOrient() {
+  const reader = readerPrintOrient();
+  if (reader !== 'auto') return reader;
+  return (state.docPrint && state.docPrint.orientation) || 'portrait';
+}
+
+function applyPrintSettings() {
+  const html = document.documentElement;
+  const p = state.docPrint || defaultPrint();
+  html.setAttribute('data-vd-print-size', p.size);
+  const orientation = resolvedPrintOrient();
+  html.setAttribute('data-vd-print-orientation', orientation);
+  setRadio('vd-print-orient', readerPrintOrient());
+  html.setAttribute('data-vd-print-margins', p.margins);
+  html.setAttribute('data-vd-print-pages', p.pageNumbers ? 'true' : 'false');
+  const theme = resolvedPrintTheme();
+  html.setAttribute('data-vd-print-theme', theme);
+  setRadio('vd-print-theme', theme);
+  let tag = document.getElementById('vd-print-page');
+  if (!tag) {
+    tag = document.createElement('style');
+    tag.id = 'vd-print-page';
+    document.head.appendChild(tag);
+  }
+  tag.textContent = pageCss({ ...p, orientation });
+}
+
+async function printDocument() {
+  applyPrintSettings();
+  const doc = $('#vd-doc');
+  if (doc && !doc.hidden && $$('pre.mermaid, figure.vd-mermaid', doc).length) {
+    try { await renderMermaid(doc); } catch { /* print the fallback */ }
+  }
+  window.print();
+}
+
+function remoteAlways() {
+  return lsGet(LS_REMOTE_ALWAYS) === '1';
+}
+
+function docIdentity() {
+  return state.srcUrl || state.name || 'document';
+}
+
+function urlSetHash(urls) {
+  const s = [...new Set(urls)].sort().join('\n');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16);
+}
+
+function rememberedApprovals(urls) {
+  try {
+    const all = JSON.parse(lsGet(LS_REMOTE_OK) || '{}');
+    const rec = all[docIdentity()];
+    if (!rec || rec.setHash !== urlSetHash(urls)) return [];
+    return Array.isArray(rec.urls) ? rec.urls : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRememberedApprovals(allUrls, approved) {
+  let all = {};
+  try { all = JSON.parse(lsGet(LS_REMOTE_OK) || '{}'); } catch { all = {}; }
+  all[docIdentity()] = { setHash: urlSetHash(allUrls), urls: [...new Set(approved)].sort() };
+  lsSet(LS_REMOTE_OK, JSON.stringify(all));
+}
+
+function remoteAllowed(url, allUrls) {
+  if (remoteAlways()) return true;
+  if (state.unsafeAll || state.unsafeUrls.has(url)) return true;
+  return rememberedApprovals(allUrls).includes(url);
+}
+
+function approveRemote(urls) {
+  for (const url of urls) state.unsafeUrls.add(url);
+  const remember = $('#vd-safety-remember');
+  if (remember && remember.checked) {
+    const allUrls = (state.safetyItems || []).map((x) => x.url);
+    const approved = [...new Set([...(rememberedApprovals(allUrls)), ...state.unsafeUrls, ...(state.unsafeAll ? allUrls : [])])];
+    saveRememberedApprovals(allUrls, approved);
+  }
+  showDocument(state.src, state.name);
+}
+
+function maybeExpandSafety() {
+  if (!(state.safetyItems || []).length) return;
+  if (remoteAlways() || state.safetyIgnored) return;
+  if (state.safetyItems.every((x) => x.loaded)) return;
+  openLint({ focus: false });
+}
+
+function holdRemoteImages(html) {
+  return String(html ?? '').replace(/<img\b[^>]*>/gi, (tag) => {
+    const m = /\ssrc="([^"]*)"/i.exec(tag);
+    if (!m || !isRemoteResource(m[1])) return tag;
+    return tag.replace(/\ssrc="[^"]*"/i, ` data-vd-remote="${m[1].replace(/"/g, '')}"`);
+  });
+}
+
+function isRemoteResource(src) {
+  if (!/^https?:/i.test(src || '')) return false;
+  try {
+    return new URL(src).origin !== new URL(window.location.href).origin;
+  } catch {
+    return true;
+  }
+}
+
+// Every remote image is blocked until the reader allows it, unless Always
+// allow or a remembered approval for this document's current URL set applies.
+// Blocked and loaded remote URLs are always listed in the Safety panel.
+function gateRemoteResources(root) {
+  const found = [];
+  for (const img of $$('img', root)) {
+    const src = (img.getAttribute('src') || img.getAttribute('data-vd-remote') || '').trim();
+    if (!isRemoteResource(src)) continue;
+    if (!found.includes(src)) found.push(src);
+  }
+  const items = [];
+  for (const img of $$('img', root)) {
+    const src = (img.getAttribute('src') || img.getAttribute('data-vd-remote') || '').trim();
+    if (!isRemoteResource(src)) continue;
+    const loaded = remoteAllowed(src, found);
+    img.setAttribute('data-vd-remote', src);
+    if (loaded) {
+      img.setAttribute('src', src);
+      img.classList.remove('vd-img-blocked');
+    } else {
+      img.removeAttribute('src');
+      img.classList.add('vd-img-blocked');
+    }
+  }
+  for (const url of found) items.push({ url, loaded: remoteAllowed(url, found) });
+  state.safetyItems = items;
+}
+
+function initPrint() {
+  applyPrintSettings();
+  const btn = $('#vd-print');
+  if (btn) btn.addEventListener('click', () => { printDocument(); });
+  onRadio('vd-print-theme', (v) => {
+    lsSet(LS_PRINT_THEME, PRINT_THEMES.includes(v) ? v : null);
+    applyPrintSettings();
+  });
+  onRadio('vd-print-orient', (v) => {
+    lsSet(LS_PRINT_ORIENT, v === 'portrait' || v === 'landscape' ? v : null);
+    applyPrintSettings();
+  });
+  window.addEventListener('beforeprint', () => {
+    applyPrintSettings();
+    document.documentElement.setAttribute('data-vd-printing', 'true');
+  });
+  window.addEventListener('afterprint', () => {
+    document.documentElement.removeAttribute('data-vd-printing');
+  });
+}
+
 function initToolbar() {
   const sel = $('#vd-theme');
   sel.value = userTheme() || '';
@@ -2147,6 +2396,32 @@ function initToolbar() {
     });
   }
   $('#vd-warn').addEventListener('click', () => ($('#vd-lint').hidden ? openLint() : closeLint()));
+  const loadAll = $('#vd-safety-load-all');
+  if (loadAll) loadAll.addEventListener('click', () => {
+    state.unsafeAll = true;
+    approveRemote((state.safetyItems || []).map((x) => x.url));
+  });
+  const ignoreAll = $('#vd-safety-ignore-all');
+  if (ignoreAll) ignoreAll.addEventListener('click', () => {
+    state.safetyIgnored = true;
+    closeLint();
+    updateWarnings();
+  });
+  const always = $('#vd-remote-always');
+  if (always) {
+    always.checked = remoteAlways();
+    always.addEventListener('change', () => {
+      lsSet(LS_REMOTE_ALWAYS, always.checked ? '1' : null);
+      if (state.src) showDocument(state.src, state.name);
+    });
+  }
+  const clearRemote = $('#vd-remote-clear');
+  if (clearRemote) clearRemote.addEventListener('click', () => {
+    lsSet(LS_REMOTE_OK, null);
+    state.unsafeAll = false;
+    state.unsafeUrls = new Set();
+    if (state.src) showDocument(state.src, state.name);
+  });
   $('#vd-lint-close').addEventListener('click', () => {
     closeLint();
     $('#vd-warn').focus();
@@ -2343,6 +2618,7 @@ async function boot() {
   refreshThemeOptions();
   refreshThemeCss();
   initToolbar();
+  initPrint();
   initDemoSource();
   initSettings();
   initExtensionSettings();
@@ -2369,5 +2645,11 @@ async function boot() {
 }
 
 pwa = initPwa({ showFile: showHandleFile, lsGet, lsSet });
+if (!pwa) {
+  const installApp = $('#vd-install-app');
+  if (installApp) installApp.addEventListener('click', () => {
+    showMessage(document.createTextNode('Install the app from the viewer page in a browser that supports it.'));
+  });
+}
 
 boot();

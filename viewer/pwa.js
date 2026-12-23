@@ -205,14 +205,25 @@ export function initPwa({ showFile, lsGet, lsSet, doc = document, win = window }
     return h && h.kind === 'file' && h.name === name ? h : null;
   }
 
-  // install hint
+  // install hint and Settings > Install app. The browser prompt runs only on click.
   let deferred = null;
   const hint = doc.getElementById('vd-install-hint');
+  const installApp = doc.getElementById('vd-install-app');
   win.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferred = e;
     if (!hint || isStandalone(win) || lsGet(LS_INSTALL_DISMISSED)) return;
     hint.hidden = false;
+  });
+  if (installApp) installApp.addEventListener('click', async () => {
+    const settings = doc.getElementById('vd-settings');
+    if (settings) settings.open = false;
+    if (!deferred) {
+      showNotice('This browser did not offer an install prompt. Use the browser menu: Install app, or Apps > Install this site as an app.');
+      return;
+    }
+    try { deferred.prompt(); await deferred.userChoice; } catch { /* dismissed */ }
+    deferred = null;
   });
   win.addEventListener('appinstalled', () => { deferred = null; markInstalled(); });
   if (hint) {

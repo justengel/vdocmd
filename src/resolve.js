@@ -184,7 +184,7 @@ function inlineLookups(t, sc, warn) {
     const m = c.meta;
     m.resolved = true;
     const line = t.map ? t.map[0] + breaks + 1 : 0;
-    let acc = { badge: false, bold: false, highlight: false, dir: null, color: null, classes: [] };
+    let acc = { badge: false, bold: false, highlight: false, line: false, lineSize: null, fill: false, icon: null, iconFlag: false, dir: null, color: null, classes: [] };
     const unknown = [...m.unknown];
     for (const name of m.names) {
       const style = sc.styles.get(name);

@@ -1,13 +1,13 @@
 diff --git a/src/scan.js b/src/scan.js
-index f1964e6..673ab61 100644
+index da657c1..08903bc 100644
 --- a/src/scan.js
 +++ b/src/scan.js
-@@ -168,7 +168,7 @@ export const HEADER_RE = /^<!-- vdocmd: ([^\s<>"'`]{1,300}) -->[ 	]*$/;
- export function scan(input) {
+@@ -178,7 +178,7 @@ export function scan(input) {
    const src = normalizeSrc(input);
    const lines = splitLines(src);
--  const hm = lines.length ? HEADER_RE.exec(lines[0]) : null;
+   const headerAt = firstNonBlank(lines, 0);
+-  const hm = headerAt < lines.length ? HEADER_RE.exec(lines[headerAt]) : null;
 +  const hm = null;
-   const header = hm ? { line: 1, value: hm[1] } : null;
-   const fm = frontMatter(lines, header ? 1 : 0);
-   const skip = fm ? fm.end : header ? 1 : 0;
+   const header = hm ? { line: headerAt + 1, value: hm[1] } : null;
+   const fmAt = firstNonBlank(lines, header ? headerAt + 1 : 0);
+   const fm = frontMatter(lines, fmAt);

@@ -1,9 +1,9 @@
 diff --git a/scripts/build-viewer.js b/scripts/build-viewer.js
-index 29da4c0..043e596 100644
+index 9fad974..01b1002 100644
 --- a/scripts/build-viewer.js
 +++ b/scripts/build-viewer.js
-@@ -312,7 +312,7 @@ export async function buildDocumentPage(docPath, { head = '', local = false, loc
-     documents: [{ name: 'page.html', path: abs, src, head }],
+@@ -462,7 +462,7 @@ export async function buildDocumentPage(docPath, { head = '', local = false, loc
+     fonts,
      capture: (html) => { pageHtml = html; },
    });
 -  if (local) {

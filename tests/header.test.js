@@ -15,6 +15,15 @@ describe('hidden header <!-- vdocmd: URL -->', () => {
     const withFm = H + '\n---\ntheme: slate\n---\n\n# Hi\n';
     expect(lint(withFm)).toEqual([]);
     expect(render(withFm).html).not.toMatch(/theme: slate|vdocmd:/);
+    const blanky = '\n' + H + '\n\n---\ntheme: playful\nprint:\n  margins: narrow\n---\n\n# Hi\n';
+    expect(render(blanky).theme).toBe('playful');
+    expect(render(blanky).print.margins).toBe('narrow');
+    expect(render(blanky).html).not.toMatch(/theme: playful|vdocmd:/);
+  });
+  it('warns W220 when front matter appears after other content', () => {
+    const src = '# Hi\n\n---\ntheme: playful\n---\n\nText.\n';
+    expect(render(src).theme).toBe(null);
+    expect(lint(src).map((w) => w.code)).toContain('W220');
   });
   it('only the exact form on line 1 is read; anything else stays escaped HTML (W501)', () => {
     for (const bad of ['<!-- vdocmd: x"><script>alert(1)<\/script> -->', '<!--vdocmd: x-->', '<!-- VDOCMD: x -->', '<!-- vdocmd: a b -->', '<!-- other -->']) {

@@ -401,6 +401,23 @@ function renderBlock(state, b) {
       pushHtml(state, '</figure>');
       return;
     }
+    case 'pagebreak': {
+      pushHtml(state, `<div class="vd-pagebreak"${base({ role: 'separator', 'aria-label': 'Page break' })}></div>`);
+      if (hasContent(lines, start, end)) tokenizeRange(state, start, end);
+      return;
+    }
+    case 'lines': {
+      const rows = Math.min(12, Math.max(1, Number(o.rows) || 3));
+      pushHtml(state, `<div class="vd-block vd-lines"${base({ 'data-rows': String(rows), 'data-style': styleAttr, role: 'img', 'aria-label': rows + ' writing lines' })}>`);
+      if (hasContent(lines, start, end)) {
+        pushHtml(state, '<div class="vd-lines-label">');
+        tokenizeRange(state, start, end);
+        pushHtml(state, '</div>');
+      }
+      for (let i = 0; i < rows; i++) pushHtml(state, '<div class="vd-line-row" aria-hidden="true"></div>');
+      pushHtml(state, '</div>');
+      return;
+    }
     case 'section': {
       // cols=N puts the section's direct children side by side (the title
       // spans every column); cols=auto fits as many columns as the width allows
@@ -439,18 +456,14 @@ function vdocmdBlock(state, startLine, endLine, silent) {
   if (!sc) return false;
   const li = sc.info[startLine];
   if (!li) return false;
-  if (li.kind === 'header') {
-    // the hidden <!-- vdocmd: ... --> first line, plus any front matter after it
-    if (startLine !== 0) return false;
+  if (sc.preambleEnd > 0 && startLine < sc.preambleEnd) {
+    // leading blank lines, the hidden header, and front matter
     if (silent) return true;
-    state.line = sc.frontMatter ? sc.frontMatter.end : 1;
+    state.line = sc.preambleEnd;
     return true;
   }
-  if (li.kind === 'frontmatter') {
-    if (!sc.frontMatter || startLine !== sc.frontMatter.start) return false;
-    if (silent) return true;
-    state.line = sc.frontMatter.end;
-    return true;
+  if (li.kind === 'header' || li.kind === 'frontmatter' || (li.kind === 'blank' && startLine < (sc.preambleEnd || 0))) {
+    return false;
   }
   if (li.kind !== 'open') return false;
   if (state.sCount[startLine] - state.blkIndent >= 4) return false;
@@ -562,12 +575,56 @@ export function extensionData(tokens) {
   return out;
 }
 
+// .fill in a header cell tints the whole column; in a body cell tints that cell.
+function fillOf(inline) {
+  if (!inline || !inline.children) return null;
+  for (const c of inline.children) {
+    if (c.type === 'vdocmd_span_open' && c.meta && c.meta.fill) return c.meta.color || 'yellow';
+  }
+  return null;
+}
+
+function applyFill(state) {
+  const toks = state.tokens;
+  let table = null;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.type === 'table_open') {
+      table = { col: 0, body: false, cols: {} };
+      continue;
+    }
+    if (!table) continue;
+    if (t.type === 'table_close') {
+      table = null;
+      continue;
+    }
+    if (t.type === 'tbody_open') table.body = true;
+    if (t.type === 'tr_open') table.col = 0;
+    if (t.type === 'th_close' || t.type === 'td_close') table.col++;
+    if (t.type !== 'inline' || i === 0) continue;
+    const prev = toks[i - 1];
+    if (prev.type !== 'th_open' && prev.type !== 'td_open') continue;
+    const color = fillOf(t);
+    if (!table.body && color) table.cols[table.col] = color;
+    const colColor = table.cols[table.col];
+    if (colColor) {
+      prev.attrJoin('class', 'vd-fill-col');
+      prev.attrSet('data-fill', colColor);
+    }
+    if (table.body && color) {
+      prev.attrJoin('class', 'vd-fill-cell');
+      prev.attrSet('data-fill', color);
+    }
+  }
+}
+
 function postRule(state) {
   const sc = state.env.vdocmd;
   const toks = state.tokens;
   if (sc.sourceMap) markTopLevel(state, sc);
   // named styles, style fences, inline lookups, theme class words, W209
   applyStyles(state, sc);
+  applyFill(state);
   for (const t of toks) {
     if (t.type !== 'inline' || !t.children) continue;
     const ch = t.children;
@@ -601,6 +658,56 @@ function postRule(state) {
   sc.warnings.sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));
 }
 
+// GFM task lists: "- [ ]" / "- [x]" become li.vd-task with a decorative
+// .vd-check span. No form input is emitted, so documents still cannot run code.
+const TASK_RE = /^\[([ xX])\](?:[ \t]+|$)/;
+function taskListRule(state) {
+  const tokens = state.tokens;
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'list_item_open') continue;
+    let inline = null;
+    for (let j = i + 1; j < tokens.length; j++) {
+      if (tokens[j].type === 'list_item_close' && tokens[j].level === tokens[i].level) break;
+      if (tokens[j].type === 'inline') {
+        inline = tokens[j];
+        break;
+      }
+    }
+    if (!inline) continue;
+    const m = TASK_RE.exec(inline.content);
+    if (!m) continue;
+    const checked = m[1] !== ' ';
+    tokens[i].attrJoin('class', 'vd-task');
+    tokens[i].attrSet('data-checked', checked ? 'true' : 'false');
+    inline.content = inline.content.slice(m[0].length);
+    if (inline.children && inline.children.length) {
+      const first = inline.children[0];
+      if (first.type === 'text') first.content = first.content.replace(TASK_RE, '');
+      else if (first.type === 'softbreak' || first.type === 'hardbreak') {
+        /* leave */
+      }
+    }
+    const mark = new state.Token('vdocmd_check', '', 0);
+    mark.content = `<span class="vd-check" data-checked="${checked ? 'true' : 'false'}" aria-hidden="true"></span>`;
+    tokens.splice(i + 1, 0, mark);
+  }
+  // A table cell whose whole text is [ ] or [x] becomes the same decorative check.
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'inline' || i === 0) continue;
+    const prev = tokens[i - 1];
+    if (prev.type !== 'td_open' && prev.type !== 'th_open') continue;
+    const m = /^\[([ xX])\]$/.exec(tokens[i].content.trim());
+    if (!m) continue;
+    const checked = m[1] !== ' ';
+    tokens[i].content = '';
+    tokens[i].children = [];
+    const mark = new state.Token('vdocmd_check', '', 0);
+    mark.content = `<span class="vd-check vd-check-cell" data-checked="${checked ? 'true' : 'false'}" aria-hidden="true"></span>`;
+    tokens.splice(i, 0, mark);
+    i++;
+  }
+}
+
 export default function vdocmdPlugin(md) {
   md.core.ruler.after('normalize', 'vdocmd_scan', (state) => {
     if (state.inlineMode) return;
@@ -617,6 +724,11 @@ export default function vdocmdPlugin(md) {
     if (state.inlineMode) return;
     postRule(state);
   });
+  md.core.ruler.after('inline', 'vdocmd_tasks', (state) => {
+    if (state.inlineMode) return;
+    taskListRule(state);
+  });
+  md.renderer.rules.vdocmd_check = (tokens, idx) => tokens[idx].content;
 
   md.renderer.rules.vdocmd_html = (tokens, idx) => tokens[idx].content;
   md.renderer.rules.vdocmd_block_open = () => '';

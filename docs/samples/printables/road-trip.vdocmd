@@ -1,0 +1,97 @@
+<!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
+---
+theme: playful
+print:
+  size: letter
+  orientation: portrait
+  margins: narrow
+  page-numbers: true
+---
+
+# Road trip packing and prep
+
+Family checklist. Check each box as you go.
+
+Trip: []{.line .long}　　Dates: []{.line .long}
+
+::: cards cols=2
+### []{.icon .shirt} Clothes grown-ups [10 items]{.badge .blue}
+- [ ] Underwear and socks
+- [ ] T-shirts and long-sleeve shirts
+- [ ] Jeans or comfy pants
+- [ ] Shorts and a swimsuit
+- [ ] Pajamas
+- [ ] Light jacket or hoodie
+- [ ] Rain jackets
+- [ ] Walking shoes and sandals
+- [ ] Hats and sunglasses
+- [ ] Laundry bag
+
+### []{.icon .shirt} Clothes kids [8 items]{.badge .blue}
+- [ ] Underwear and socks
+- [ ] Play clothes
+- [ ] Pajamas, 2 pairs each
+- [ ] Swimsuits and water shoes
+- [ ] Warm layer for the car
+- [ ] Sneakers
+- [ ] Sun hats
+- [ ] Favorite outfit for the photo
+
+### []{.icon .bath} Toiletries and health [8 items]{.badge .green}
+- [ ] Toothbrushes, toothpaste, and floss
+- [ ] Shampoo, conditioner, and body wash
+- [ ] Hairbrush, hair ties, and deodorant
+- [ ] Sunscreen and bug spray
+- [ ] Medicines
+- [ ] Band-aids and antiseptic wipes
+- [ ] Motion-sickness tablets
+- [ ] Hand sanitizer and tissues
+
+### []{.icon .gamepad} Kids gear and fun [8 items]{.badge .yellow}
+- [ ] Car seats checked and installed
+- [ ] Favorite stuffed animal or blanket
+- [ ] Tablets charged, with headphones
+- [ ] Downloaded shows and audiobooks
+- [ ] Coloring books and crayons
+- [ ] Travel games and cards
+- [ ] Small backpack for each kid
+- [ ] Snacks they actually like
+:::
+
+::: pagebreak
+:::
+
+::: cards cols=2
+### []{.icon .car} Car and snacks [8 items]{.badge .yellow}
+- [ ] Gas tank filled
+- [ ] Tire pressure and oil checked
+- [ ] Phone chargers and car cables
+- [ ] Paper maps or printed directions
+- [ ] Cooler with ice packs
+- [ ] Water bottles, one per person
+- [ ] Granola bars, fruit, and crackers
+- [ ] Napkins, paper towels, and trash bags
+
+### []{.icon .wallet} Papers, money and tech [7 items]{.badge .blue}
+- [ ] Driver licenses and insurance cards
+- [ ] Hotel and campsite confirmations
+- [ ] Park passes and attraction tickets
+- [ ] Cash for tolls and small shops
+- [ ] Phones and chargers
+- [ ] Camera and memory card
+- [ ] List of emergency contacts
+
+### []{.icon .home} Before we leave [8 items]{.badge .green}
+- [ ] Hold the mail or ask a neighbor
+- [ ] Water the plants
+- [ ] Take out trash and recycling
+- [ ] Empty the fridge of anything that will spoil
+- [ ] Lock all windows and doors
+- [ ] Set the thermostat and turn off lights
+- [ ] Feed the pets and confirm the sitter
+- [ ] Text family our route and arrival time
+
+### Notes
+::: lines rows=4
+:::
+:::

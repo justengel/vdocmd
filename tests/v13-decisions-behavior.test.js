@@ -228,9 +228,9 @@ describe('Decided (rev 4): a style fence inside a block is a flat map, automatic
 
 describe('Decided (rev 5): style values list only built-in (or theme) class words', () => {
   it('icon: and other words are ignored with W214', () => {
-    const src = '---\nstyles:\n  s:\n    Odd: icon star\n    Ok: badge\n---\n\n' + table('::: table style=s', 'S', ['Odd', 'Ok']);
+    const src = '---\nstyles:\n  s:\n    Odd: sparkle star\n    Ok: badge\n---\n\n' + table('::: table style=s', 'S', ['Odd', 'Ok']);
     expect(cells(html(src))).toEqual(['<span class="vd-span">Odd</span>', '<span class="vd-span vd-badge">Ok</span>']);
-    expect(lint(src).filter((w) => w.code === 'W214').map((w) => w.message).join(' ')).toMatch(/icon/);
+    expect(lint(src).filter((w) => w.code === 'W214').map((w) => w.message).join(' ')).toMatch(/sparkle/);
   });
 });
 

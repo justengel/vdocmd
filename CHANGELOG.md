@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Built-in `playful` theme for printable pages: pastel surfaces, rounded cards, tinted table headers and circular task-list checks, in light and dark. Theme files may set `check-shape`, `check-size`, `heading-font`, `heading-weight`, `base-size`, `line-height` and `content-width`, a `print` section, `::marker`, and more allowlisted style properties. Markdown `- [ ]` / `- [x]` lists render as decorative checks. Settings has a print Orientation override (Auto / Portrait / Landscape). Print keeps the active theme colors by default.
+
+- First-class printing and PDF export. The viewer keeps theme colors on paper (`print-color-adjust: exact`) and Settings has a **Print style** choice: Keep theme colors, or Ink-saver / light paper. Optional front matter `print:` sets `size` (`letter` or `a4`), `orientation`, `margins` (`normal`, `narrow`, `wide`), `page-numbers` and `theme` (`keep` or `light`). `::: pagebreak` is a dashed divider on screen and a page break when printing. Mermaid diagrams, charts, images and wide tables scale to the page. The viewer and editor toolbars have a **Print / PDF** button. Four printable samples are in `docs/samples/printables/`.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

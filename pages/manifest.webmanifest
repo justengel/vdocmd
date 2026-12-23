@@ -1,7 +1,7 @@
 {
   "name": "vdoc Markdown",
   "short_name": "vdoc md",
-  "description": "View .vdocmd documents. Files are read locally in your browser; nothing is uploaded.",
+  "description": "View .md and .vdocmd documents. Files are read locally in your browser; nothing is uploaded.",
   "id": "./",
   "start_url": "./vdocmd-viewer.html",
   "scope": "./",
@@ -17,7 +17,10 @@
   "file_handlers": [
     {
       "action": "./vdocmd-viewer.html",
-      "accept": { "text/x-vdocmd": [".vdocmd"] }
+      "accept": {
+        "text/markdown": [".md", ".markdown"],
+        "text/x-vdocmd": [".vdocmd"]
+      }
     }
   ],
   "launch_handler": { "client_mode": "navigate-new" }

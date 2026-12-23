@@ -546,7 +546,7 @@ The author's requirement: it must be easy for a person or an agent to create and
 
 | Group | Tokens |
 |---|---|
-| Page | `bg`, `surface`, `text`, `muted`, `accent`, `font`, `mono-font`, `radius`, `density`, `dark` |
+| Page | `bg`, `surface`, `text`, `muted`, `accent`, `font`, `mono-font`, `radius`, `density`, `dark`, `check-shape`, `check-size`, `heading-font`, `heading-weight`, `base-size`, `line-height`, `content-width` |
 
 **Density** (`compact`, `comfortable`, `spacious`; `comfortable` is the default) uses the same three names for a theme's `density` token, a section's `density=` option and the reader's Density setting in the viewer. It follows established design-system practice: the Material 3 density scale changes spacing in 4px steps, and Carbon and Fluent likewise offer compact spacing. All component paddings, margins and gaps come from one spacing scale on a 4px base, and density changes that scale rather than individual rules. Compact tightens vertical padding and gaps the most, tightens horizontal padding moderately (for example 16px to 12px) and page side margins (24px to 12px on desktop), and uses a line height of about 1.45. Spacious is the inverse. Font size does not change with density; text size is a separate viewer setting. Interactive controls such as tabs and toggles keep a tap target of about 44px at every density. A section without `density=` has no density of its own: it follows the density of an enclosing section, its own or the document's theme, or the reader's Density setting, and is never forced to a default. An invalid value (for example `density=cozy`) is a W204 warning and the section likewise inherits. The earlier name `cozy` is not read (pre-release, no alias).
 
@@ -576,7 +576,7 @@ The author's requirement: it must be easy for a person or an agent to create and
 
 #### Style overrides in a theme file
 
-A theme file may restyle document blocks without raw CSS. Two optional keys do this, and both may also appear inside the `light` and `dark` sections (§9.4), where they apply only in that mode.
+A theme file may restyle document blocks without raw CSS. Two optional keys do this, and both may also appear inside the `light`, `dark` and `print` sections. `print` compiles inside `@media print`. Markdown task lists (`- [ ]` and `- [x]`) render as `li.vd-task` with a decorative `.vd-check` span, never a form input.
 
 - `callout-style`: `stripe`, `outline` or `soft`, as in the table above.
 - `styles`: a map from a selector to an object of properties:
@@ -594,11 +594,11 @@ A theme file may restyle document blocks without raw CSS. Two optional keys do t
 
 **Nothing in `styles` is copied into the page as CSS.** Each selector and each value is parsed against a fixed grammar and written out again from the parsed parts. Anything that does not fit is dropped with W217, and **Settings > Import theme** refuses the whole file.
 
-- **Selectors** name document content only: document block classes (`.vd-callout`, `.vd-child`, `.vd-table`, `.vd-metric`, `.vd-tabs`, `.vd-badge`, theme class words `.vd-cw-NAME`, …), document elements (`h1`–`h6`, `p`, `a`, `blockquote`, `table`, `th`, `td`, `code`, `pre`, …), exact attribute matches (`[data-tone="danger"]`, `[data-block="cards"]`, `[open]`), `:first-child`, `:last-child`, `:hover`, `:focus`, `:nth-child(odd|even)`, and `::before` or `::after`. `.vd-doc` alone targets the document root. Combinators are descendants and `>`. Viewer chrome (toolbar, dialogs, settings, the external-document banner) and the in-document warning notices cannot be named.
+- **Selectors** name document content only: document block classes (`.vd-callout`, `.vd-child`, `.vd-table`, `.vd-metric`, `.vd-tabs`, `.vd-badge`, `.vd-task`, `.vd-check`, theme class words `.vd-cw-NAME`, …), document elements (`h1`–`h6`, `p`, `a`, `blockquote`, `table`, `th`, `td`, `code`, `pre`, …), exact attribute matches (`[data-tone="danger"]`, `[data-block="cards"]`, `[data-checked="true"]`, `[open]`), `:first-child`, `:last-child`, `:hover`, `:focus`, `:nth-child(odd|even)`, and `::before`, `::after` or `::marker`. `.vd-doc` alone targets the document root. Combinators are descendants and `>`. Viewer chrome (toolbar, dialogs, settings, the external-document banner) and the in-document warning notices cannot be named.
 - **Scope.** Every compiled rule applies only inside the themed document, or inside a section that names the theme, and never inside a nested section that uses a different theme. It cannot reach the toolbar, dialogs or anything else outside `.vd-doc`.
-- **Properties** are visual only: `color`, `background`, `background-color`, `border` and its side, width, style and color parts, `border-radius`, `box-shadow`, `padding`, `margin`, `gap`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `letter-spacing`, `text-transform`, `text-decoration`, `text-align` and `max-width`. `display` (`none`, `inline`, `inline-block`, `block`) and `content` (a plain string of at most 8 characters, written out as CSS escapes) are allowed only on `::before` or `::after`, for example to change or drop a callout icon.
+- **Properties** are visual only: `color`, `background`, `background-color`, `border` and its side, width, style and color parts, `border-radius`, `box-shadow`, `padding`, `margin`, `gap`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `letter-spacing`, `text-transform`, `text-decoration`, `text-decoration-color`, `text-align`, `text-indent`, `text-shadow`, `text-wrap`, `white-space`, `hyphens`, `font-variant-numeric`, `max-width`, `width`, `min-width`, `height`, `min-height`, `aspect-ratio`, `vertical-align`, `list-style-type`, `list-style-position`, `border-collapse`, `border-spacing`, `table-layout`, `outline`, `outline-offset`, `accent-color`, `object-fit`, `opacity` (0.4 to 1), `break-before`, `break-after`, `break-inside`, `orphans` and `widows`. `display` (`none`, `inline`, `inline-block`, `block`) and `content` (a plain string of at most 8 characters, written out as CSS escapes) are allowed only on `::before`, `::after` or `::marker`.
 - **Values** are colors (`#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, CSS color names, `transparent`, `currentcolor`), `var(--vd-NAME)` of a theme color token, `var(--tone)` or `var(--tone-bg)`, lengths within fixed limits, simple `linear-gradient()` or `radial-gradient()` of colors, and simple shadows. `var()` fallbacks, `calc()`, `color-mix()` and other functions are not accepted.
-- **Never allowed:** `url()`, `image-set()`, `@import` and other at-rules, `expression()`, `attr()`, escapes, comments, `;`, `{`, `}`, `position`, `z-index`, `inset`, `top`/`right`/`bottom`/`left`, `pointer-events`, `cursor`, `filter`, `transform`, `clip-path`, `opacity`, `visibility`, and writing custom properties. Text cannot be hidden: `display: none` works only on `::before`/`::after`, and `font-size` cannot go below 9px, 0.6em or 60%.
+- **Never allowed:** `url()`, `image-set()`, `@import` and other at-rules, `expression()`, `attr()`, escapes, comments, `;`, `{`, `}`, `position`, `z-index`, `inset`, `top`/`right`/`bottom`/`left`, `pointer-events`, `cursor`, `filter`, `transform`, `clip-path`, `visibility`, and writing custom properties. Text cannot be hidden: `display: none` works only on `::before`/`::after`/`::marker`, `opacity` cannot go below 0.4, and `font-size` cannot go below 9px, 0.6em or 60%.
 - **Contrast.** The contrast floor still applies to token colors and class-word colors. Colors set in `styles` are not adjusted, so a theme author who sets custom colors there is responsible for keeping text readable.
 - Style overrides load exactly like the rest of a theme file: from a file next to the document, imported in Settings, or embedded by the build. An external document opened with `?src=` still never loads a theme file from another site.
 
@@ -834,6 +834,8 @@ HR       --- *** ___ are ordinary horizontal rules everywhere
 SPACING  set per component by fmt: callout, details and list blocks compact; one blank
          line before each later child; blank line before and after a table; nesting max 2
 STYLES   front matter --- / styles: /   name: /     Value: class words / ---
+PRINT    optional: front matter print: size letter|a4, orientation portrait|landscape,
+         margins normal|narrow|wide, page-numbers true|false, theme keep|light
          apply: style=name opts a block in; matches whole table cells only, exact, case-sensitive
          style=a,b (later wins); style=name:Column (optional, exact header); values: built-in words only
          inline: [Blocked]{.status}; one-off: [Done]{.badge .green}; cells stay plain
@@ -859,12 +861,17 @@ section   cols=auto|1-4 theme=NAME density=compact|comfortable|spacious style=NA
                                                              scopes theme; style= opts in table cells inside;
                                                              no density= = inherits document/theme/viewer density;
                                                              cols= puts direct children side by side (title spans)
+pagebreak (none)                                             page break: dashed divider on screen, new page on paper
+lines     rows=1-12                                          ruled writing box; default 3 lines
 PHONES   cards and metrics: cols= is a maximum, at most 2 per row; mobile=scroll = one swipeable row;
          section cols= stacks to one column
 ALIASES  ::: note|info|tip|success|warning|danger = callout X; error|critical = callout danger; alert|admonition = callout
 BADGE    [Done]{.badge .green}   [Draft]{.badge}    its own line, no "Status:" label; look = theme tokens
 COLOR    [text]{.red}   COLOR = any CSS named color; core red|green|yellow|blue|purple|gray = theme tokens (amber = yellow)
-BUILTIN  badge, the color names, bold, highlight, up, down, flat (plus theme-defined class words)
+BUILTIN  badge, the color names, bold, highlight, line, fill, icon, up, down, flat (plus theme-defined class words)
+LINE     []{.line}  []{.line .short}  []{.line .long}     write-in underline
+FILL     [Sat]{.fill .yellow}   header tints the column; body cell tints that cell; prose is a highlight
+ICON     []{.icon .sun}         decorative built-in icon, aria-hidden
 DELTA    [+8%]{.up .green}  [-0.4%]{.down .green}  [0%]{.flat}   arrow and color both explicit
 MARK     [really important]{.highlight}
 TOOLTIP  [term](# "definition")      FOOTNOTE text[^1] ... [^1]: Source
@@ -899,6 +906,9 @@ DON'T
 | W403 | Setext heading inside a block | New |
 | W404 | Child block with no titles | New |
 | W502 | A local image referenced by the document (`vdocmd lint`) is not in the document's folder | New |
+| W218 | A `print:` setting can't be read; the default is used | New |
+| W219 | `allow-unsafe` is obsolete and ignored | New |
+| W220 | Front matter after other content is ignored | New |
 
 Dropped: W207 (`exclude=`; now plain W202), W210 (unknown metric key; there are no metric keys), W212 (`(…)` hint; the old form is not carried forward).
 
@@ -974,7 +984,7 @@ A manifest may name a boolean prop in `tableView` (vd-chart: `table`, default `t
 
 ### 14.10 Hidden header (decided by Justin, Dec 15, 2026)
 
-A document may start with exactly `<!-- vdocmd: VALUE -->` on line 1 (VALUE without spaces, quotes or angle brackets; usually the format guide URL). It is read as metadata and never output; GitHub hides it as an HTML comment, like markdownlint and prettier directive comments. Front matter may follow on line 2. Anything else, including the same comment on another line, stays escaped HTML (W501).
+A document may start with exactly `<!-- vdocmd: VALUE -->` on the first non-blank line (VALUE without spaces, quotes or angle brackets; usually the format guide URL). It is read as metadata and never output; GitHub hides it as an HTML comment, like markdownlint and prettier directive comments. Blank lines may sit before that header and between the header and front matter. Front matter after other content is ignored and lint reports W220. Anything else, including the same comment after body text, stays escaped HTML (W501).
 
 ## Decided
 
@@ -1016,6 +1026,45 @@ The labels in brackets, such as (rev 4), name the design revision in which a dec
 ## Current open decisions
 
 None.
+
+---
+
+## 15. Printing and PDF
+
+The viewer prints the rendered document. Documents never supply CSS. Optional front matter `print:` names paper setup; the viewer compiles those names to `@page` rules.
+
+```yaml
+---
+print:
+  size: letter          # letter (default) or a4
+  orientation: portrait # portrait (default) or landscape
+  margins: normal       # normal (0.55in), narrow (0.32in) or wide (0.85in)
+  page-numbers: false   # true writes the page number in the bottom margin
+  theme: keep           # keep (default) prints theme colors; light is ink-saver paper
+---
+```
+
+Defaults apply when `print:` is omitted: US Letter, portrait, normal margins, no page numbers, keep theme colors. Invalid keys or values warn W218 and the default is used.
+
+Print colour: the viewer sets `print-color-adjust: exact` so the active theme's backgrounds print, including a dark theme. **Settings → Print style** chooses **Keep colors** or **Ink-saver** (light paper). `print.theme: light` selects ink-saver for that document unless the reader overrides it. **Settings → Orientation** is Auto, Portrait or Landscape; Auto follows `print.orientation`.
+
+`::: pagebreak` (closed with `:::`) is a thin dashed divider on screen and `break-after: page` when printing. Headings stay with the following content. Cards, callouts, figures, tables, steps and Mermaid or chart blocks avoid splitting across pages. Diagrams, SVG, images and wide tables scale to the printable width; tall diagrams are capped so they stay on the page.
+
+The viewer and `/edit` toolbars include **Print / PDF**, which applies the active print settings and opens the browser print dialog (Save as PDF).
+
+Fill-in lines: `[]{.line}` draws a write-in underline; `.short` and `.long` change the width. `::: lines rows=N` draws a ruled writing box with N lines (1 to 12).
+
+`[text]{.fill .yellow}` tints a table header's whole column, a body cell, or a prose highlight. Named `style=` maps may use the same `fill` word.
+
+`[]{.icon .sun}` draws a decorative built-in icon (`aria-hidden`). The icon set is a small Lucide subset (ISC); documents never supply SVG.
+
+Themes may set `heading-font: rounded` or `font: friendly` to use the bundled OFL faces Fredoka and Nunito. `vdocmd open --font FILE` and `node scripts/build-viewer.js --font FILE` embed a local font file in the built HTML.
+
+Remote images are always blocked until the reader allows them. The warnings panel lists each URL under **Safety**, with **Load this one**, **Load all** and **Ignore all**. Approval lasts only for the current view unless **Remember for this document** is checked, or Settings **Always allow remote resources** is on. The obsolete front matter key `allow-unsafe` is ignored with W219.
+
+Everyday printable samples live in [`docs/samples/printables/`](docs/samples/printables/): a kids' chore chart, a landscape weekly schedule, a sea otter info sheet and a two-page road-trip checklist.
+
+The remote-image demo lives in [`docs/samples/unsafe-gate/remote-images.vdocmd`](docs/samples/unsafe-gate/remote-images.vdocmd).
 
 ---
 
@@ -1399,5 +1448,34 @@ Full control; needs one more on-call engineer.
 :::
 
 :::
+```
+<!-- end -->
+
+<!-- sample: pagebreak -->
+```text
+::: pagebreak
+:::
+```
+<!-- end -->
+
+<!-- sample: lines -->
+```text
+Name: []{.line .long}
+
+::: lines rows=3
+:::
+```
+<!-- end -->
+
+<!-- sample: print-front-matter -->
+```text
+---
+print:
+  size: letter
+  orientation: landscape
+  margins: narrow
+  page-numbers: true
+  theme: keep
+---
 ```
 <!-- end -->

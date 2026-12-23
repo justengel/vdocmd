@@ -1,9 +1,9 @@
 diff --git a/src/resolve.js b/src/resolve.js
-index 949b3aa..5287719 100644
+index c3aaead..efd7811 100644
 --- a/src/resolve.js
 +++ b/src/resolve.js
-@@ -186,7 +186,7 @@ function inlineLookups(t, sc, warn) {
-     let acc = { badge: false, bold: false, highlight: false, dir: null, color: null, classes: [] };
+@@ -187,7 +187,7 @@ function inlineLookups(t, sc, warn) {
+     let acc = { badge: false, bold: false, highlight: false, line: false, lineSize: null, fill: false, icon: null, iconFlag: false, dir: null, color: null, classes: [] };
      const unknown = [...m.unknown];
      for (const name of m.names) {
 -      const style = sc.styles.get(name);

@@ -165,9 +165,13 @@ describe('viewer: trusted code hosts load at once under an external banner', () 
     const v = boot(single, PAGE + '?src=github.com/owner/repo/blob/main/README.md');
     await settle();
     const doc = v.doc.getElementById('vd-doc');
-    const srcs = [...doc.querySelectorAll('img')].map((i) => i.getAttribute('src'));
-    expect(srcs).toContain('https://raw.githubusercontent.com/owner/repo/main/docs/images/x.png');
-    expect(srcs).toContain('https://example.org/a.png');
+    const imgs = [...doc.querySelectorAll('img')];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([null, null]);
+    expect(imgs.map((i) => i.getAttribute('data-vd-remote'))).toEqual([
+      'https://raw.githubusercontent.com/owner/repo/main/docs/images/x.png',
+      'https://example.org/a.png',
+    ]);
+    expect(v.doc.getElementById('vd-safety').hidden).toBe(false);
     const hrefs = [...doc.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('https://github.com/owner/repo/blob/main/docs/other.md');
     expect(hrefs).toContain('#remote-readme');
@@ -210,7 +214,8 @@ describe('viewer: other https:// addresses need one click', () => {
     expect(docText(v.doc)).toContain('Remote README');
     expect(v.doc.getElementById('vd-external').textContent).toMatch(/External document from example\.com — not hosted by vdocmd\.com/);
     // relative images resolve against the fetched file
-    expect([...v.doc.querySelectorAll('#vd-doc img')].map((i) => i.getAttribute('src'))).toContain('https://example.com/docs/docs/images/x.png');
+    expect([...v.doc.querySelectorAll('#vd-doc img')].map((i) => i.getAttribute('data-vd-remote'))).toContain('https://example.com/docs/docs/images/x.png');
+    expect([...v.doc.querySelectorAll('#vd-doc img')].every((i) => !i.getAttribute('src'))).toBe(true);
   });
 });
 

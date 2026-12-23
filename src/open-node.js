@@ -91,10 +91,10 @@ function copyLocalImages(docPath, outDir) {
 
 const WATCH_HEAD = '<meta http-equiv="refresh" content="2">';
 
-export async function renderToTemp(docPath, { watch: watching = false } = {}) {
+export async function renderToTemp(docPath, { watch: watching = false, fonts = [] } = {}) {
   const outDir = outputDirFor(docPath);
   mkdirSync(outDir, { recursive: true });
-  const html = await buildDocumentPage(docPath, { head: watching ? WATCH_HEAD : '', local: true });
+  const html = await buildDocumentPage(docPath, { head: watching ? WATCH_HEAD : '', local: true, fonts });
   // same safe name as the Windows and Unix launchers: letters, digits, _ . -
   const out = join(outDir, (basename(docPath).replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'document') + '.html');
   writeFileSync(out, html);
@@ -102,8 +102,8 @@ export async function renderToTemp(docPath, { watch: watching = false } = {}) {
   return out;
 }
 
-export async function openDocument(docPath, { browser = null, watch: watching = false, launchBrowser = true, log = console.log } = {}) {
-  let out = await renderToTemp(docPath, { watch: watching });
+export async function openDocument(docPath, { browser = null, watch: watching = false, launchBrowser = true, log = console.log, fonts = [] } = {}) {
+  let out = await renderToTemp(docPath, { watch: watching, fonts });
   if (launchBrowser) await launch(out, browser);
   log(out);
   if (!watching) return out;

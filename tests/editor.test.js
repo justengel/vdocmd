@@ -64,7 +64,7 @@ describe('editor packaging', () => {
     expect(out.some((o) => o.name.startsWith('edit'))).toBe(false);
     expect(existsSync(join(plain, 'edit'))).toBe(false);
   }, 180000);
-  it('the service worker does not precache the editor and keeps the 8 lean assets', () => {
+  it('the service worker does not precache the editor and keeps the lean assets', () => {
     const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
     const precache = JSON.parse(sw.match(/const PRECACHE = (\[[^\]]*\]);/)[1]);
     expect(precache).toHaveLength(8);
@@ -158,7 +158,7 @@ describe('editor behaviour (jsdom)', () => {
     expect(v.$('vd-warn').textContent).toBe('0 warnings');
     v.type('# Doc\n\n::: callout\nUnclosed block');
     await sleep(400);
-    expect(v.$('vd-warn').textContent).toMatch(/^[1-9]\d* warnings?$/);
+    expect(v.$('vd-warn').textContent).toMatch(/syntax/);
     expect(v.$('vd-lint-list').textContent).toMatch(/Line \d+/);
     v.type('# Doc\n\nFine.');
     await sleep(400);

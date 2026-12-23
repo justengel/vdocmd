@@ -25,6 +25,7 @@ Plain text in, rich UI out. **vdoc Markdown** is a lightweight Markdown extensio
 - **Nothing implied.** Values, numbers and dates are shown exactly as written. No automatic status colors, derived arrows or guessed titles.
 - **Readable on GitHub.** Plain text stays readable; tables, lists and headings render normally.
 - **Safe by design.** Documents never run code: raw HTML shows as text and all output is sanitized.
+- **Prints cleanly.** Theme colors stay on the page, diagrams scale to the paper, and **Print / PDF** saves a PDF. Optional `print:` front matter sets letter or A4, orientation, margins and page numbers. Printables can use write-in lines, column fills, built-in icons and the playful theme.
 
 ```text
 ::: board
@@ -79,6 +80,12 @@ Files are read locally and never uploaded, pages re-render when you save, and it
 - **Blocked:** non-HTTPS schemes, links with a user name or password, `localhost`, `.local` names and private or reserved IP addresses.
 
 ---
+
+Printable examples: [chore chart](docs/samples/printables/chore-chart.vdocmd), [weekly schedule](docs/samples/printables/weekly-schedule.vdocmd), [sea otter info sheet](docs/samples/printables/sea-otters.vdocmd), [road-trip checklist](docs/samples/printables/road-trip.vdocmd).
+
+Remote-image demo: [remote-images.vdocmd](docs/samples/unsafe-gate/remote-images.vdocmd).
+
+Installing the site app adds vdoc Markdown to **Open with** for `.md` and `.vdocmd`. It becomes the default only if you choose it. File handling can be turned off in the browser's app settings.
 
 **Full docs:** [README.vdocmd in the vdoc Markdown viewer](https://vdocmd.com/?src=github.com/justengel/vdocmd/blob/main/README.vdocmd) has the complete interactive documentation: syntax reference, offline opener, developer CLI, extensions, security model and development.
 

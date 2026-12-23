@@ -139,8 +139,9 @@ function closerExcess(lines, skip) {
   return excess;
 }
 
-// Standard front matter: `---` on line 1 and a closing `---` or `...` line.
-// `theme:` and `styles:` are read by readFrontMatter (src/styles.js).
+// Standard front matter: `---` and a closing `---` or `...` line, after an
+// optional hidden header and blank lines. `theme:`, `styles:` and `print:`
+// are read by readFrontMatter (src/styles.js).
 function frontMatter(lines, start = 0) {
   if (lines.length <= start || lines[start].trimEnd() !== '---') return null;
   for (let i = start + 1; i < lines.length; i++) {
@@ -151,27 +152,37 @@ function frontMatter(lines, start = 0) {
       // prose is not hidden (T4).
       const yamlish = (l) => l.trim() === '' || /^\s*#/.test(l) || /^[ \t]+\S/.test(l) || /^- /.test(l) || /^[\w"'][^:]*:([ \t]|$)/.test(l);
       if (!body.every(yamlish)) return null;
-      return { start, end: i + 1, lines: body, theme: null, styles: new Map() };
+      return { start, end: i + 1, lines: body, theme: null, styles: new Map(), print: null };
     }
   }
   return null;
 }
 
 // Optional hidden header (decided by Justin, Dec 15, 2026): exactly
-// "<!-- vdocmd: VALUE -->" as the first line, usually the format guide's URL, so
-// an agent that reads the raw file knows where the format is described. An
-// HTML comment, like markdownlint's and prettier's directive comments, so
-// GitHub and the viewer both hide it. Only this exact form on line 1 is read,
-// as metadata; it is never output, and any other HTML is still escaped (W501).
+// "<!-- vdocmd: VALUE -->" as the first non-blank line, usually the format
+// guide's URL, so an agent that reads the raw file knows where the format is
+// described. An HTML comment, like markdownlint's and prettier's directive
+// comments, so GitHub and the viewer both hide it. Only this exact form is
+// read, as metadata; it is never output, and any other HTML is still escaped
+// (W501). Blank lines may sit before the header and between the header and
+// front matter.
 export const HEADER_RE = /^<!-- vdocmd: ([^\s<>"'`]{1,300}) -->[ 	]*$/;
+
+function firstNonBlank(lines, start = 0) {
+  let i = start;
+  while (i < lines.length && lines[i].trim() === '') i++;
+  return i;
+}
 
 export function scan(input) {
   const src = normalizeSrc(input);
   const lines = splitLines(src);
-  const hm = lines.length ? HEADER_RE.exec(lines[0]) : null;
-  const header = hm ? { line: 1, value: hm[1] } : null;
-  const fm = frontMatter(lines, header ? 1 : 0);
-  const skip = fm ? fm.end : header ? 1 : 0;
+  const headerAt = firstNonBlank(lines, 0);
+  const hm = headerAt < lines.length ? HEADER_RE.exec(lines[headerAt]) : null;
+  const header = hm ? { line: headerAt + 1, value: hm[1] } : null;
+  const fmAt = firstNonBlank(lines, header ? headerAt + 1 : 0);
+  const fm = frontMatter(lines, fmAt);
+  const skip = fm ? fm.end : header ? headerAt + 1 : 0;
   const excess = closerExcess(lines, skip);
   const info = new Array(lines.length);
   const warnings = [];
@@ -203,7 +214,11 @@ export function scan(input) {
     return closed;
   };
 
-  for (let i = 0; i < skip; i++) info[i] = { kind: header && i === 0 ? 'header' : 'frontmatter', owner: null };
+  for (let i = 0; i < skip; i++) {
+    if (header && i === header.line - 1) info[i] = { kind: 'header', owner: null };
+    else if (lines[i].trim() === '') info[i] = { kind: 'blank', owner: null };
+    else info[i] = { kind: 'frontmatter', owner: null };
+  }
 
   for (let i = skip; i < lines.length; i++) {
     const line = lines[i];
@@ -326,6 +341,7 @@ export function scan(input) {
       warn('W214', i, li.owner ? 'a style fence applies only as the first thing inside a block; this one is shown as code' : 'a style fence outside a block has no effect; use "styles:" in front matter (shown as code)');
     }
   }
+  warnIgnoredFrontMatter(lines, info, skip, warn);
   warnings.sort((a, b) => a.line - b.line || a.code.localeCompare(b.code));
   return {
     src,
@@ -336,9 +352,36 @@ export function scan(input) {
     eofClosed,
     frontMatter: fm,
     header,
+    preambleEnd: skip,
     theme: fm && fm.theme ? (isRelativeThemePath(fm.theme) ? fm.theme : fm.theme.toLowerCase()) : null,
     openFence: fence,
   };
+}
+
+// Front matter is read only at the top (after the optional header and blank
+// lines). A later --- block that looks like theme/print/styles is ignored.
+function warnIgnoredFrontMatter(lines, info, skip, warn) {
+  const KEY = /^(theme|styles|print|allow-unsafe)\s*:/;
+  for (let i = skip; i < lines.length; i++) {
+    const li = info[i];
+    if (!li || li.owner || li.kind === 'fence' || li.kind === 'code') continue;
+    if (lines[i].trimEnd() !== '---') continue;
+    let keys = 0;
+    let end = -1;
+    for (let j = i + 1; j < lines.length; j++) {
+      const t = lines[j].trimEnd();
+      if (t === '---' || t === '...') {
+        end = j;
+        break;
+      }
+      if (KEY.test(t.trim())) keys++;
+      else if (t.trim() !== '' && !/^\s/.test(lines[j]) && !/^[\w"'][^:]*:([ \t]|$)/.test(t) && !/^\s*#/.test(lines[j])) break;
+    }
+    if (keys && end > i) {
+      warn('W220', i, 'front matter after other content is ignored; put the --- block at the top of the file');
+      i = end;
+    }
+  }
 }
 
 // ---- per-block analysis -----------------------------------------------------
@@ -406,6 +449,8 @@ function walkOwn(b, lines, info, visit) {
 
 function analyze(b, lines, info, warn) {
   if (!b.known || b.overNested) return;
+  // A page break has no title: leftover body lines stay content after the divider.
+  if (b.type === 'pagebreak' || b.type === 'lines') return;
   const own = []; // { i, li } top-level non-blank own lines
   const setext = [];
   walkOwn(b, lines, info, (i, li, top, prevPara) => {

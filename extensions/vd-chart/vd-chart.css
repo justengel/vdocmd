@@ -35,3 +35,8 @@
 .disc { width: min(220px, 60%); height: auto; }
 .slice { fill: var(--c); stroke: var(--vd-surface, #fff); stroke-width: 1.5; }
 @media (max-width: 480px) { .row { grid-template-columns: minmax(3.5em, 34%) 1fr auto; gap: 6px; } }
+@media print {
+  :host, .chart, .plot, .pie, .disc { max-width: 100%; break-inside: avoid; page-break-inside: avoid; }
+  .plot, .disc, svg { max-width: 100% !important; height: auto !important; max-height: 9in; }
+  .label { white-space: normal; }
+}

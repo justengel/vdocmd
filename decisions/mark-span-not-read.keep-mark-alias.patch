@@ -1,13 +1,13 @@
 diff --git a/src/spans.js b/src/spans.js
-index d30dae0..e51f8f5 100644
+index 785e960..3e7041c 100644
 --- a/src/spans.js
 +++ b/src/spans.js
-@@ -67,7 +67,7 @@ export function parseSpanAttrs(text) {
+@@ -68,7 +68,7 @@ export function parseSpanAttrs(text) {
      const lw = w.toLowerCase();
      if (lw === 'badge') out.badge = true;
      else if (lw === 'bold') out.bold = true;
 -    else if (lw === 'highlight') out.highlight = true;
 +    else if (lw === 'highlight' || lw === 'mark') out.highlight = true;
-     else if (lw in DIRECTIONS) out.dir = lw; // later word wins
-     else if (lw in CORE_COLORS) out.color = CORE_COLORS[lw];
-     else if (CSS_NAMED_COLORS.has(lw)) out.color = lw;
+     else if (lw === 'line') out.line = true;
+     else if (lw === 'short' || lw === 'long') out.lineSize = lw;
+     else if (lw === 'fill') out.fill = true;

@@ -1,13 +1,13 @@
 diff --git a/src/spans.js b/src/spans.js
-index d30dae0..ba91b1a 100644
+index 785e960..d7735d9 100644
 --- a/src/spans.js
 +++ b/src/spans.js
-@@ -70,7 +70,7 @@ export function parseSpanAttrs(text) {
-     else if (lw === 'highlight') out.highlight = true;
+@@ -75,7 +75,7 @@ export function parseSpanAttrs(text) {
+     else if (lw === 'icon') out.iconFlag = true;
      else if (lw in DIRECTIONS) out.dir = lw; // later word wins
      else if (lw in CORE_COLORS) out.color = CORE_COLORS[lw];
 -    else if (CSS_NAMED_COLORS.has(lw)) out.color = lw;
 +    else if (false) out.color = lw;
      else out.names.push(w);
    }
-   return out;
+   finishIcon(out);

@@ -1,12 +1,12 @@
 diff --git a/src/spans.js b/src/spans.js
-index d30dae0..9a94b32 100644
+index 785e960..93cc6f7 100644
 --- a/src/spans.js
 +++ b/src/spans.js
-@@ -112,6 +112,7 @@ export function mergeAttrs(base, over) {
+@@ -151,6 +151,7 @@ export function mergeAttrs(base, over) {
  }
  
  export function spanOpenHtml(a) {
 +  if (!a.dir && typeof a.label === 'string') { if (/^\+/.test(a.label)) a = { ...a, dir: 'up' }; else if (/^-/.test(a.label)) a = { ...a, dir: 'down' }; }
-   const tag = a.highlight ? 'mark' : 'span';
-   const cls = ['vd-span'];
-   if (a.badge) cls.push('vd-badge');
+   if (a.icon) return `<span class="vd-icon" data-icon="${esc(a.icon)}" aria-hidden="true"></span>`;
+   if (a.line) {
+     const size = a.lineSize === 'short' || a.lineSize === 'long' ? a.lineSize : 'medium';

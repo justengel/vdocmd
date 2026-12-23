@@ -1,0 +1,35 @@
+<!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
+---
+theme: playful
+print:
+  size: letter
+  orientation: portrait
+  margins: narrow
+  page-numbers: false
+---
+
+# Chore and reward chart
+
+[]{.icon .star} Color in a circle every time a chore is done.
+
+Name: []{.line .long}　　Week of: []{.line .long}
+
+| Chore | Mon | Tue | Wed | Thu | Fri | [Sat]{.fill .yellow} | [Sun]{.fill .yellow} |
+|---|---|---|---|---|---|---|---|
+| []{.icon .bed} **Make my bed** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .tooth} **Brush my teeth** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .sparkles} **Put my toys away** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .paw} **Feed the dog** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .utensils} **Set the table** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .book} **Read for 20 minutes** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .shirt} **Clothes in the hamper** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| []{.icon .plant} **Water the plants** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+::: callout success
+### My reward goal
+Stars I need this week: []{.line .short}
+
+My reward will be: []{.line .long}
+
+[]{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star} []{.icon .star}
+:::

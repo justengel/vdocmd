@@ -30,6 +30,8 @@ export const BLOCK_INFO = {
   details: { description: 'A collapsible section; the title heading is the summary.', example: '::: details\n### Raw numbers\nAll 40 rows are in the appendix.\n:::' },
   figure: { description: 'An image with a caption.', example: '::: figure width=wide\n![Architecture](arch.png)\n\nThe new write path.\n:::' },
   section: { description: 'Scopes a theme, density or table style to part of the document; cols=2..4 puts its direct children (for example nested blocks) side by side.', example: '::: section cols=2\n::: callout tip\nLeft column.\n:::\n\n::: callout note\nRight column.\n:::\n\n:::' },
+  pagebreak: { description: 'A page break for printing. On screen it is a thin dashed divider; on paper the next content starts on a new page.', example: '::: pagebreak\n:::' },
+  lines: { description: 'A ruled writing box with N lines for handwriting. rows=1..12; default 3.', example: '::: lines rows=3\n:::' },
 };
 
 const OPTION_INFO = {
@@ -48,6 +50,7 @@ const OPTION_INFO = {
   theme: 'theme name or ./relative path',
   density: 'spacing; without density= the section follows the document/theme density or the viewer Density setting',
   style: 'named table-cell style(s) from front matter: style=name, style=a,b or style=name:Column',
+  rows: 'how many ruled lines to draw (1 to 12)',
 };
 
 // Per-block wording where an option means something different on that block.
@@ -65,6 +68,9 @@ export const INLINE = [
   { name: 'child marker', description: 'Starts a child (or a metrics tile) without a heading.', example: '+++ Label' },
   { name: 'diagram', description: 'A Mermaid diagram in a fenced block.', example: '~~~mermaid\nflowchart LR\n  A --> B\n~~~' },
   { name: 'theme', description: 'Front matter names a theme; documents never contain CSS.', example: '---\ntheme: slate\n---' },
+  { name: 'line', description: 'A write-in underline. .short and .long change the width.', example: 'Name: []{.line .long}' },
+  { name: 'fill', description: 'A color fill. In a table header it tints the whole column; in a body cell it tints that cell; in prose it is a highlight.', example: '[Sat]{.fill .yellow}' },
+  { name: 'icon', description: 'A decorative built-in icon. The icon is aria-hidden.', example: '[]{.icon .sun}' },
 ];
 
 export const RULES = [
@@ -95,6 +101,9 @@ export const WARNINGS = {
   W215: 'A style value matches no table cell (often a typo).',
   W216: 'A span names a style that has no entry for that text.',
   W217: 'Theme not found or not allowed; the default theme is used.',
+  W218: 'A print: setting can\'t be read (bad YAML, unknown key or invalid value); the default is used.',
+  W219: 'allow-unsafe is obsolete and ignored.',
+  W220: 'Front matter after other content is ignored.',
   W301: 'Blocks nested more than 2 levels deep.',
   W302: '+++ is only a title or child marker on the first body line or in child blocks.',
   W303: '"--- Label" is not a child marker; write "+++ Label".',
@@ -228,8 +237,13 @@ export function describeMarkdown(d) {
   }
   L.push('## Themes', '');
   for (const t of d.themes) L.push('- ' + mdText(t.name) + (t.description ? ': ' + mdText(t.description) : ''));
-  L.push('', 'Theme tokens: ' + mdText([...new Set(d.themes.flatMap((t) => t.tokens))].join(', ')) + '.', '');
-  L.push('Theme files may also set `callout-style` (`stripe`, `outline` or `soft`) and a `styles` map of allowlisted selectors to allowlisted visual properties. Selectors and values are parsed and written out again, never copied as CSS, and every rule is scoped inside the themed document. `url()`, `@import`, positioning and viewer chrome are never allowed. `light` and `dark` sections may set them too.', '');
+  L.push('', 'A document names a theme with front matter `theme: NAME`. It never contains CSS. Built-in themes: clean, slate, warm, dark, playful. A file theme is `NAME.theme.json` next to the document.', '');
+  L.push('### Tokens', '');
+  L.push('Colors are `#rgb`, `#rrggbb` or `rgb(r, g, b)`. Page tokens: `bg`, `surface`, `surface-2`, `text`, `muted`, `border`, `accent`, `accent-soft`, `on-accent`, `font`, `mono-font`, `radius`, `density`, `dark`. Semantic and palette tokens each have a `-bg` pair. Badge tokens: `badge-shape`, `badge-style`, `badge-size`, `badge-weight`, `badge-case`. Extra tokens: `check-shape` (`circle` \\| `rounded` \\| `square`), `check-size`, `heading-font` (a font list, or `rounded` / `friendly` for the bundled OFL faces), `heading-weight`, `base-size` (at least 14px), `line-height` (1.2 to 2), `content-width` (320px to 1400px), `callout-style` (`stripe` \\| `outline` \\| `soft`).', '');
+  L.push('### Styles', '');
+  L.push('`styles` maps a selector to allowlisted properties. Selectors may use document tags (`h1`, `p`, `li`, `table`, `th`, `td`, `img`, …), document classes (`.vd-callout`, `.vd-child`, `.vd-task`, `.vd-check`, `.vd-line`, `.vd-icon`, `.vd-fill`, …), exact attributes (`[data-tone="tip"]`, `[data-checked="true"]`), and `::before`, `::after` or `::marker`. Values are parsed and written out again. Allowed properties include color, background, border, radius, shadow, padding, margin, gap, font, size, weight, line-height, text-align, width, height, opacity (0.4 to 1), list-style, table layout, outline, object-fit, columns (1 to 4), and break-before/after/inside. `content` is only allowed on those pseudo-elements, as a short plain string.', '');
+  L.push('Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-events`, `cursor`, `display: none` on real content, `url()`, `attr()`, `@import`, `expression`. `light`, `dark` and `print` sections may set tokens and styles; `print` compiles inside `@media print`.', '');
+  L.push(fence('{\n  "accent": "#ab296a",\n  "radius": "18px",\n  "check-shape": "circle",\n  "styles": {\n    ".vd-child": { "border-radius": "18px", "padding": "14px 16px" },\n    "th": { "background": "var(--vd-accent-soft)", "text-align": "center" },\n    ".vd-check": { "border-radius": "999px" }\n  },\n  "print": { "styles": { ".vd-child": { "break-inside": "avoid" } } }\n}'), '');
   L.push('## Warning codes', '');
   for (const w of d.warnings) L.push('- ' + w.code + ': ' + w.meaning + (w.fix ? ' Fix: ' + w.fix + '.' : ''));
   L.push('', '## Developer extras (Node)', '', 'Optional command-line tools for people and agents with Node; the guide above is all a writer needs.', '');
@@ -249,13 +263,16 @@ export const FIXES = {
   W204: 'use one of the allowed values',
   W206: 'move the words into the body as a "### Title" heading',
   W208: 'write the bare word as key=value',
-  W209: 'use badge, a color name, bold, highlight, up, down, flat or a theme class word',
+  W209: 'use badge, a color name, bold, highlight, line, fill, icon, up, down, flat or a theme class word',
   W211: 'write the progress value as N% or a/b',
   W213: 'put the value before the span, or use the "+++ Label" tile form',
   W214: 'fix the style YAML or class words, or move the style fence to the top of its block',
   W215: 'fix the value so it matches a table cell exactly (case-sensitive)',
   W216: 'add an entry for that text to the style, or use another style',
   W217: 'use a built-in theme name or a ./NAME.theme.json next to the document',
+  W218: 'use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light',
+  W219: 'remove allow-unsafe; remote resources stay blocked until the reader allows them in the viewer',
+  W220: 'move the --- front matter block to the top of the file, after the optional hidden header',
   W301: 'flatten the nesting to at most 2 levels',
   W302: 'only use +++ on the first body line or in cards, tabs, compare and board',
   W303: 'write "+++ Label" instead of "--- Label"',
@@ -285,9 +302,10 @@ export const TOOLS = [
 export const FRONT_MATTER = [
   { key: 'theme', description: 'a theme name or ./relative path', example: 'theme: slate' },
   { key: 'styles', description: 'named table-cell styles (see style=)', example: 'styles:\n  status:\n    Done: badge green' },
+  { key: 'print', description: 'optional print setup: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light', example: 'print:\n  size: letter\n  orientation: portrait\n  margins: normal\n  page-numbers: false\n  theme: keep' },
 ];
 // The optional hidden first line (src/scan.js HEADER_RE).
-export const HEADER = { description: 'Optional first line: the guide URL in one exact HTML comment. GitHub and the viewer hide it; it is metadata only (any other HTML is still escaped).', example: '<!-- vdocmd: ' + GUIDE_URL + ' -->' };
+export const HEADER = { description: 'Optional hidden header: the guide URL in one exact HTML comment, on the first non-blank line. Blank lines may sit before it and before front matter. GitHub and the viewer hide it; it is metadata only (any other HTML is still escaped). Front matter after other content is ignored (W220).', example: '<!-- vdocmd: ' + GUIDE_URL + ' -->' };
 
 export const AGENTS_START = '<!-- vdocmd:start (managed by vdocmd init; edits inside are replaced) -->';
 export const AGENTS_END = '<!-- vdocmd:end -->';
@@ -300,9 +318,9 @@ export function agentsSection(guideUrl) {
     'Decision and review documents in this project are vdoc Markdown files (.vdocmd): GitHub Markdown plus ::: blocks. Full guide: ' + guideUrl,
     '',
     '- Open a block with "::: NAME key=value flag" on one line and close it with ":::" alone.',
-    '- Blocks: callout (note|info|tip|success|warning|danger), cards, tabs, compare, board, metrics, progress, timeline, props, steps, tree, table, details, figure, section.',
+    '- Blocks: callout (note|info|tip|success|warning|danger), cards, tabs, compare, board, metrics, progress, timeline, props, steps, tree, table, details, figure, section, pagebreak, lines.',
     '- Titles go in the body as "### Title" or "+++ Title", never on the opener.',
-    '- Spans: [Done]{.badge .green}, [12% over plan]{.red}, [+8%]{.up .green}, [key point]{.highlight}.',
+    '- Spans: [Done]{.badge .green}, [12% over plan]{.red}, [+8%]{.up .green}, [key point]{.highlight}, []{.line}, [Sat]{.fill .yellow}, []{.icon .sun}.',
     '- Charts: "::: vd-chart kind=bar|line|area|scatter|stacked|pie x=Col y=Col,Col" around a plain Markdown table.',
     '- No HTML, CSS, style= or hex colors. Values and dates are never reformatted.',
     '- Start each document with the hidden line <!-- vdocmd: ' + guideUrl + ' --> (optional; hidden on GitHub and in the viewer).',

@@ -1,20 +1,20 @@
 diff --git a/viewer/index.html b/viewer/index.html
-index 18bc95a..48a5f6c 100644
+index db4c40e..a815096 100644
 --- a/viewer/index.html
 +++ b/viewer/index.html
-@@ -60,7 +60,6 @@
-           <label><input type="radio" name="vd-fontsize" value="large"><span>Large</span></label>
+@@ -88,7 +88,6 @@
+           <label><input type="radio" name="vd-print-orient" value="landscape"><span>Landscape</span></label>
          </div>
        </fieldset>
 -      <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-source-setting"><span>Show source toggles</span></label>
-       <div class="vd-set-row">
-         <button type="button" class="vd-btn" id="vd-guide" title="Every block, option, extension and warning code in this viewer (also ?help)">Format guide</button>
-       </div>
+       <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-remote-always"><span>Always allow remote resources</span></label>
+       <p class="vd-theme-note">Remote images can show that you opened this document.</p>
+       <div class="vd-set-row"><button type="button" class="vd-btn" id="vd-remote-clear">Clear remembered approvals</button></div>
 diff --git a/viewer/main.js b/viewer/main.js
-index 3154a1b..543a521 100644
+index 89bf2fa..375c9ba 100644
 --- a/viewer/main.js
 +++ b/viewer/main.js
-@@ -1461,7 +1461,11 @@ function initSettings() {
+@@ -2057,7 +2057,11 @@ function initSettings() {
    const box = $('#vd-source-setting');
    const all = $('#vd-source-all');
    const menu = $('#vd-settings');

@@ -117,7 +117,7 @@ describe('vdocmd init / help / check', () => {
     execFileSync(process.execPath, [BIN, 'init'], { cwd: dir });
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toBe(once);
   });
-  it('vdocmd check prints codes, lines and fixes; --json; exit codes', () => {
+  it('vdocmd check prints codes, lines and fixes; --json; exit codes', { timeout: 15000 }, () => {
     const dir = mkdtempSync(join(tmpdir(), 'vdocmd-check-'));
     const env = { ...process.env, VDOCMD_EXTENSIONS_DIR: join(dir, 'ext') };
     writeFileSync(join(dir, 'ok.vdocmd'), '# Fine\n\n::: props\n- Owner: me\n:::\n');

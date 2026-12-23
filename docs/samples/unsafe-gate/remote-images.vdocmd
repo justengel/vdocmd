@@ -1,0 +1,13 @@
+<!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
+
+# Remote image demo
+
+This document names three remote images: two icons from vdocmd.com and one public-domain Wikimedia file. Nothing tracking is used, and the document has no scripts.
+
+What you should see: the images stay unloaded. The warnings button turns amber and shows a safety count. The warnings panel opens on its own, with **Safety** first. Each URL has **Load this one**, and the section has **Load all** and **Ignore all**. Approval lasts only for this view unless you check **Remember for this document**.
+
+![vdoc Markdown icon, 192 pixels](https://vdocmd.com/icons/icon-192.png)
+
+![vdoc Markdown icon, 512 pixels](https://vdocmd.com/icons/icon-512.png)
+
+![Public-domain PNG transparency demonstration from Wikimedia Commons](https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png)

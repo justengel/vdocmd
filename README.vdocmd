@@ -128,8 +128,8 @@ This becomes a kanban board, a horizontal sprint timeline and a bar chart, as in
 
 ::: steps
 1. Open [vdocmd.com/vdocmd-viewer.html](https://vdocmd.com/vdocmd-viewer.html) in Brave, Chrome or Edge on a computer.
-2. Click **Install** in the address bar.
-3. Double-click any `.vdocmd` file. The first time, allow the app to open files (Windows may ask which app to use: pick **vdoc Markdown**).
+2. Click **Install** in the address bar, or **Settings > Install app**.
+3. Installing adds vdoc Markdown to **Open with** for `.md` and `.vdocmd`. It becomes the default only if you choose it. File handling can be turned off in the browser's app settings.
 :::
 
 Prefer regular browser tabs over a separate window? Open `brave://apps` (or `chrome://apps`), right-click **vdoc Markdown**, and uncheck **Open as window**.
@@ -186,10 +186,13 @@ The viewer opens `.md` files as well, and any `:::` blocks or spans inside them 
 | Named styles | Styling | `styles:` in front matter maps values to class words. `style=status` on an opener styles whole matching table cells (exact, case-sensitive). `style=a,b` (later wins), `style=status:Status` (one column), `[Blocked]{.status}` inline. |
 | Block-local styles | Styling | A ` ```style ` fence as the first thing in a block: a flat `Value: words` map that applies to that block and wins conflicts |
 | Theme | Styling | Front matter `theme: ocean` (finds `ocean.theme.json` next to the document, then the built-ins) or `theme: ./themes/ocean`. `::: section theme=warm` scopes a theme. |
+| Print | Print | Front matter `print:` with `size`, `orientation`, `margins`, `page-numbers` and `theme` (`keep` or `light`). `::: pagebreak` starts a new printed page. **Print / PDF** in the toolbar prints or saves a PDF. |
 
 :::
 
-Other blocks: `progress` (`- Label: 60%` or `3/5`), `timeline` (`- WHEN: event`), `steps`, `tree` (nested bullets), `details`, `figure`, `section`. The full grammar is in [SPEC.md](SPEC.md) (V1.3); [cheat-sheet.vdocmd](docs/samples/cheat-sheet.vdocmd) shows every component.
+Other blocks: `progress` (`- Label: 60%` or `3/5`), `timeline` (`- WHEN: event`), `steps`, `tree` (nested bullets), `details`, `figure`, `section`, `pagebreak`. The full grammar is in [SPEC.md](SPEC.md) (V1.3); [cheat-sheet.vdocmd](docs/samples/cheat-sheet.vdocmd) shows every component.
+
+Printable samples: [chore chart](docs/samples/printables/chore-chart.vdocmd), [weekly schedule](docs/samples/printables/weekly-schedule.vdocmd), [sea otters](docs/samples/printables/sea-otters.vdocmd), [road trip](docs/samples/printables/road-trip.vdocmd).
 
 ::: details
 ### Removed in V1.3
@@ -212,7 +215,7 @@ The viewer describes itself too: **Settings > Format guide** (or `?help`), `wind
 ### Viewing options
 Viewing never needs Node or a server. The [web app](#install) is the normal way; the rest are optional.
 
-- **Web app / hosted viewer:** see [Install](#install). It re-renders a file opened by double-click, **+ Open** or drag and drop when it changes on disk (about once a second while visible). Double-click through the web app works in desktop Chromium browsers (Brave, Chrome, Edge); elsewhere use **+ Open** or drag and drop. A web page can't read the folder around a file, so images and theme files next to a local document only show in the local opener.
+- **Web app / hosted viewer:** see [Install](#install). Installing adds vdoc Markdown to Open with for `.md` and `.vdocmd`. It becomes the default only if you choose it. File handling can be turned off in the browser's app settings. Files are read locally and never uploaded. It re-renders a file opened by double-click, **+ Open** or drag and drop when it changes on disk (about once a second while visible). A web page can't read the folder around a file, so images and theme files next to a local document only show in the local opener.
 - **Windows bundle:** `vdocmd-windows.zip` from [Releases](https://github.com/justengel/vdocmd/releases), unzipped into `%LOCALAPPDATA%\vdocmd`. `install.cmd` associates `.vdocmd` for your user only (`HKCU`, no admin); `install.cmd --path` also adds `vdocmd` to PATH; `uninstall.cmd` undoes both. Double-click runs a small no-console launcher (`vdocmd-open.exe`, compiled at install time from the shipped C# source with the compiler built into Windows) that writes a few-KB page loading the viewer from the install folder; without the compiler it falls back to a hidden PowerShell shim. If you move the folder, run `install.cmd` again. If another app keeps opening `.vdocmd`, use **Open with > Choose another app > vdoc Markdown document > Always**.
 - **macOS / Linux bundle:** `vdocmd-unix.tar.gz` holds `vdocmd.sh` and the viewer and needs only `sh` and `awk`. No double-click installer yet.
 - **Command line:** `vdocmd file.vdocmd` (Windows: `vdocmd.cmd` or `vdocmd.ps1`; Unix: `./vdocmd.sh`) writes a self-contained page to the temp folder and opens it. Options: `--browser chrome|edge|firefox|<exe>`, `--no-open` (print the path) and `--out file.html`. The page embeds the document safely, the theme files it names and copies of its local images.

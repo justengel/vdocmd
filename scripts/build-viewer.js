@@ -184,14 +184,49 @@ export async function prepareExtensions({ dirs = [], exclude = [], enable = [], 
 }
 
 // write: false returns the pages in memory ({ name, html }) without touching dist/.
-export async function buildViewer({ quiet = false, themes = [], write: toDisk = true, documents = null, outDir = null, capture = null, extensions = [], excludeExtensions = [], enableExtensions = [], siteUrl = null, localThemes = null, localExtensions = null } = {}) {
+function fontMime(file) {
+  const ext = file.toLowerCase().split('.').pop();
+  if (ext === 'woff2') return 'font/woff2';
+  if (ext === 'woff') return 'font/woff';
+  if (ext === 'ttf') return 'font/ttf';
+  if (ext === 'otf') return 'font/otf';
+  return null;
+}
+
+function face(family, file, weight) {
+  const mime = fontMime(file);
+  if (!mime) throw new Error('font file must be .woff2, .woff, .ttf or .otf: ' + file);
+  const buf = readFileSync(file);
+  if (buf.length > 400000) throw new Error('font file is larger than 400 KB: ' + file);
+  return `@font-face{font-family:"${family}";src:url(data:${mime};base64,${buf.toString('base64')}) format("${mime === 'font/woff2' ? 'woff2' : mime === 'font/woff' ? 'woff' : mime === 'font/ttf' ? 'truetype' : 'opentype'}");font-weight:${weight};font-style:normal;font-display:swap}`;
+}
+
+function fontFaceCss(extra = []) {
+  const bundled = [
+    face('Fredoka', join(root, 'assets/fonts/fredoka-latin-600.woff2'), '600'),
+    face('Nunito', join(root, 'assets/fonts/nunito-latin-400.woff2'), '400'),
+    face('Nunito', join(root, 'assets/fonts/nunito-latin-700.woff2'), '700'),
+  ];
+  for (const file of extra) {
+    const family = basename(file).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 -]+/g, ' ').trim() || 'Embedded';
+    bundled.push(face(family, resolve(file), '400'));
+  }
+  return bundled.join('\n');
+}
+
+export async function buildViewer({ quiet = false, themes = [], fonts = [], write: toDisk = true, documents = null, outDir = null, capture = null, extensions = [], excludeExtensions = [], enableExtensions = [], siteUrl = null, localThemes = null, localExtensions = null } = {}) {
+  const oFonts = fonts;
   const log = quiet ? () => {} : (...a) => console.log(...a);
   const ext = await prepareExtensions({ dirs: extensions, exclude: excludeExtensions, enable: enableExtensions, siteUrl, localThemes, localExtensions });
   const hosted = ext.hosted;
   dist = outDir ? resolve(outDir) : join(root, 'dist');
   if (toDisk) mkdirSync(dist, { recursive: true });
-// Sample images sit next to the built pages, so relative image paths resolve.
-if (toDisk && existsSync(join(root, 'docs/samples/images'))) cpSync(join(root, 'docs/samples/images'), join(dist, 'images'), { recursive: true });
+  // Sample images sit next to the built pages, so relative image paths resolve.
+  if (toDisk && existsSync(join(root, 'docs/samples/images'))) cpSync(join(root, 'docs/samples/images'), join(dist, 'images'), { recursive: true });
+  if (toDisk && existsSync(join(root, 'docs/samples/printables'))) {
+    cpSync(join(root, 'docs/samples/printables'), join(dist, 'printables'), { recursive: true });
+    if (existsSync(join(root, 'docs/samples/printables/sea-otter.svg'))) cpSync(join(root, 'docs/samples/printables/sea-otter.svg'), join(dist, 'sea-otter.svg'));
+  }
 
   const bundle = (entry) => build({
     entryPoints: [join(root, entry)],
@@ -212,7 +247,7 @@ if (toDisk && existsSync(join(root, 'docs/samples/images'))) cpSync(join(root, '
     .filter((c) => !(c in CORE_COLORS))
     .map((c) => `.vd-span[data-color="${c}"]{--vd-span-color:${c}}`)
     .join('\n');
-  const css = await transform(readFileSync(join(root, 'viewer/styles.css'), 'utf8') + '\n' + colorCss, { loader: 'css', minify: true });
+  const css = await transform(fontFaceCss(oFonts) + '\n' + readFileSync(join(root, 'viewer/styles.css'), 'utf8') + '\n' + colorCss, { loader: 'css', minify: true });
 
   const mermaidPath = require.resolve('mermaid/dist/mermaid.min.js');
   const mermaidJs = readFileSync(mermaidPath, 'utf8');
@@ -356,7 +391,9 @@ ${escapeEmbedded(d.src)}</script>`, documentThemes(d.path, d.src));
 function writePwa() {
   const manifestText = readFileSync(join(root, 'pages/manifest.webmanifest'), 'utf8');
   const manifest = JSON.parse(manifestText);
+  if (!manifest.file_handlers) throw new Error('main manifest must declare file_handlers');
   writeFileSync(join(dist, 'manifest.webmanifest'), manifestText);
+  rmSync(join(dist, 'app'), { recursive: true, force: true });
   mkdirSync(join(dist, 'icons'), { recursive: true });
   const icons = [];
   for (const icon of manifest.icons || []) {
@@ -415,7 +452,7 @@ function readdirSafe(dir) {
 // `head` is inserted before </head> (used by `vdocmd open --watch`).
 // local: also embed the person's local extensions the document names
 // (src/local-extensions-node.js), each allowed by its recorded SHA-256.
-export async function buildDocumentPage(docPath, { head = '', local = false, localDir = undefined } = {}) {
+export async function buildDocumentPage(docPath, { head = '', local = false, localDir = undefined, fonts = [] } = {}) {
   const abs = resolve(docPath);
   const src = readFileSync(abs, 'utf8');
   if (src.includes(MARK)) throw new Error(`${docPath} contains U+E000`);
@@ -424,6 +461,7 @@ export async function buildDocumentPage(docPath, { head = '', local = false, loc
     quiet: true,
     write: false,
     documents: [{ name: 'page.html', path: abs, src, head }],
+    fonts,
     capture: (html) => { pageHtml = html; },
   });
   if (local) {
@@ -443,8 +481,8 @@ if (isMain) {
   //   [--exclude-extension NAME] [--enable-extension NAME] [--site-url URL]
   //   [--local-themes on|off] [--local-extensions opt-in|off|on] [--config FILE]
   const args = process.argv.slice(2);
-  const o = { themes: [], extensions: [], excludeExtensions: [], enableExtensions: [], siteUrl: null, localThemes: null, localExtensions: null };
-  const flags = { '--theme': 'themes', '--extension': 'extensions', '--exclude-extension': 'excludeExtensions', '--enable-extension': 'enableExtensions' };
+  const o = { themes: [], fonts: [], extensions: [], excludeExtensions: [], enableExtensions: [], siteUrl: null, localThemes: null, localExtensions: null };
+  const flags = { '--theme': 'themes', '--font': 'fonts', '--extension': 'extensions', '--exclude-extension': 'excludeExtensions', '--enable-extension': 'enableExtensions' };
   const single = { '--site-url': 'siteUrl', '--local-themes': 'localThemes', '--local-extensions': 'localExtensions' };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];

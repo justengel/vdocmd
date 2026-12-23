@@ -14,3 +14,4 @@ export { fileThemeResolver, readThemeFile } from './themes-node.js';
 export { createRegistry, validateManifest, validateProps, isExtensionName, EXT_API } from './extensions.js';
 export { readExtensionDir, builtinRegistry } from './extensions-node.js';
 export { validateTheme, compileThemeCss, resolveThemeRef } from './themes.js';
+export { defaultPrint, readPrint, pageCss, PRINT_DEFAULTS } from './print.js';

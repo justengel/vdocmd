@@ -9,6 +9,7 @@
 
 import { parseYaml, mapGet } from './yaml-lite.js';
 import { isBuiltinWord } from './spans.js';
+import { defaultPrint, printFromFrontMatter } from './print.js';
 
 export const STYLE_NAME_RE = /^[A-Za-z][\w-]*$/;
 
@@ -60,20 +61,26 @@ export function readValueMap(node, warn, what) {
   return values;
 }
 
-// The front matter: theme and styles.
+// The front matter: theme, styles and print.
 export function readFrontMatter(bodyLines, firstLine, warn) {
   const { root, errors } = parseYaml(bodyLines, firstLine);
   const stylesEntry = mapGet(root, 'styles');
+  const printEntry = mapGet(root, 'print');
   // YAML errors only matter where vdocmd reads the front matter
   const stylesRange = stylesEntry ? styleLineRange(root, stylesEntry) : null;
+  const printRange = printEntry ? styleLineRange(root, printEntry) : null;
   for (const e of errors) {
     if (stylesRange && e.line >= stylesRange[0] && e.line < stylesRange[1]) warn('W214', e.line, `bad YAML under "styles:": ${e.message}`);
+    else if (printRange && e.line >= printRange[0] && e.line < printRange[1]) warn('W218', e.line, `bad YAML under "print:": ${e.message}`);
   }
   const themeEntry = mapGet(root, 'theme');
   let theme = null;
   if (themeEntry && themeEntry.value.type === 'scalar' && themeEntry.value.value !== '') theme = themeEntry.value.value.trim();
   const styles = stylesEntry ? readStyles(stylesEntry.value.type === 'scalar' && stylesEntry.value.value === '' ? null : stylesEntry.value, warn) : new Map();
-  return { root, theme, themeLine: themeEntry ? themeEntry.line : null, styles };
+  const print = root ? printFromFrontMatter(root, warn) : defaultPrint();
+  const unsafeEntry = mapGet(root, 'allow-unsafe');
+  if (unsafeEntry) warn('W219', unsafeEntry.line, 'allow-unsafe is obsolete and ignored; remote resources are always blocked until the reader allows them');
+  return { root, theme, themeLine: themeEntry ? themeEntry.line : null, styles, print, printLine: printEntry ? printEntry.line : null };
 }
 
 function styleLineRange(root, entry) {
