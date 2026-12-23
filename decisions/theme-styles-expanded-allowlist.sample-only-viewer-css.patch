@@ -1,9 +1,9 @@
 diff --git a/viewer/styles.css b/viewer/styles.css
-index b8c89d2..fc1607d 100644
+index d293c29..2854b92 100644
 --- a/viewer/styles.css
 +++ b/viewer/styles.css
-@@ -264,6 +264,7 @@ code, kbd, pre { font-family: var(--vd-mono); font-size: .9em; }
- .vd-doc > table, .vd-child-body > table { display: block; overflow-x: auto; overflow-y: hidden; }
+@@ -268,6 +268,7 @@ code, kbd, pre { font-family: var(--vd-mono); font-size: .9em; }
+ .vd-doc > table:last-child, .vd-child-body > table:last-child, .vd-body > table:last-child { margin-bottom: 0; }
  .vd-doc input[type="checkbox"] { accent-color: var(--vd-accent); }
  /* Task lists: a decorative box, never a form control. Themes restyle .vd-check. */
 +.vd-doc { background: #fff7fb; }
