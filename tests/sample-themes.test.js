@@ -48,7 +48,7 @@ function freePort() {
   });
 }
 
-async function waitJson(url, tries = 40) {
+async function waitJson(url, tries = 100) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url);

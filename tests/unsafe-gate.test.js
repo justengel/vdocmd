@@ -44,7 +44,7 @@ function freePort() {
   });
 }
 
-async function waitJson(url, tries = 40) {
+async function waitJson(url, tries = 100) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url);
@@ -74,11 +74,20 @@ async function openPage(html, profile, port = 0) {
   const hosted = await serveFile(html, port);
   const debugPort = await freePort();
   const dir = profile || mkdtempSync(join(tmpdir(), 'vdocmd-unsafe-'));
-  const chrome = spawn(CHROME, [
+  const launch = () => spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run',
     `--remote-debugging-port=${debugPort}`, `--user-data-dir=${dir}`, 'about:blank',
   ], { stdio: 'ignore' });
-  const version = await waitJson(`http://127.0.0.1:${debugPort}/json/version`);
+  let chrome = launch();
+  let version;
+  try {
+    version = await waitJson(`http://127.0.0.1:${debugPort}/json/version`);
+  } catch {
+    chrome.kill('SIGKILL');
+    await new Promise((r) => setTimeout(r, 300));
+    chrome = launch();
+    version = await waitJson(`http://127.0.0.1:${debugPort}/json/version`);
+  }
   const ws = new WebSocket(version.webSocketDebuggerUrl);
   await new Promise((ok, bad) => { ws.addEventListener('open', ok); ws.addEventListener('error', bad); });
   let next = 0;
