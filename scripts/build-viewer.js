@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { CSS_NAMED_COLORS, CORE_COLORS } from '../src/spans.js';
+import { SITE_URL } from '../src/site.js';
 import { readThemeFile, fileThemeResolver } from '../src/themes-node.js';
 import { render } from '../src/index.js';
 import { readBuiltinExtensions, readExtensionDir } from '../src/extensions-node.js';
@@ -285,7 +286,7 @@ export async function buildViewer({ quiet = false, themes = [], fonts = [], writ
       .replaceAll('<!--VDOCMD_VERSION-->', () => VERSION),
     hosted ? [FRAME_BOOT] : [...(withMermaid ? [mermaidJs] : []), ...ext.scripts()],
     [...ext.sources(), ...(hosted && withMermaid ? [siteUrl + 'vdocmd-mermaid.js'] : [])]);
-  const shell = makeShell(true);
+  const shell = makeShell(true).replace('href="app/"', () => (hosted ? 'href="app/"' : 'href="' + SITE_URL + 'app/"'));
   // Hosted site as an installable web app (PWA): link the manifest, allow the
   // service worker and the manifest in the CSP (default-src 'none' blocks both).
   let hostedShell = shell;
@@ -378,7 +379,10 @@ ${escapeEmbedded(d.src)}</script>`, documentThemes(d.path, d.src));
   // Static, no scripts, not precached by the service worker.
   if (toDisk && hosted) cpSync(join(root, 'pages/404.html'), join(dist, '404.html'));
   if (toDisk && hosted) writeFileSync(join(dist, USER_FRAME_FILE), userFramePage(sha256(FRAME_LOADER), sha256(FRAME_BOOT)));
-  if (toDisk && hosted) writePwa();
+  if (toDisk && hosted) {
+    writeAppPage(hostedShell);
+    writePwa();
+  }
   for (const o of outputs) log(`dist/${o.name}  ${(o.bytes / 1024).toFixed(0)} KB`);
   log(`  (viewer JS ${(jsText.length / 1024).toFixed(0)} KB, CSS ${(css.code.length / 1024).toFixed(0)} KB, mermaid ${(mermaidJs.length / 1024).toFixed(0)} KB)`);
   for (const e of ext.list) log(`  extension ${e.manifest.name} ${e.manifest.version} (${e.source}${e.enabled ? '' : ', off'}): ${(e.code.length / 1024).toFixed(1)} KB${hosted ? ' -> ' + e.file : ' inline'}`);
@@ -388,10 +392,35 @@ ${escapeEmbedded(d.src)}</script>`, documentThemes(d.path, d.src));
 // Hosted site PWA files: manifest, icons and the service worker. The service
 // worker's cache name carries the package version plus a hash of everything it
 // precaches, so every changed build gets a new cache and old ones are removed.
+function writeAppPage(hostedShell) {
+  mkdirSync(join(dist, 'app'), { recursive: true });
+  const explain = `<section class="vd-app-install" id="vd-app-page">
+    <h1>Install as a .md app (optional)</h1>
+    <p>This is optional. Installing adds vdoc Markdown to the operating system's <strong>Open with</strong> list for .md, .markdown and .vdocmd files. It does <strong>not</strong> become the default app unless you pick it yourself.</p>
+    <p>Opened files are read on this computer only and never uploaded. They use the same parser, sanitizer and safety warnings as every other document.</p>
+    <p>To undo it: uninstall the app from Chrome or Edge app settings, and if you chose it as the default for .md, pick another app in Windows <strong>Choose default app</strong> or Settings &gt; Apps &gt; Default apps.</p>
+    <p><button type="button" class="vd-btn" id="vd-app-install">Install</button></p>
+    <p class="vd-muted" id="vd-app-install-status">If the Install button does nothing, use the browser menu: Install app, or Apps &gt; Install this site as an app.</p>
+  </section>`;
+  const html = hostedShell
+    .replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">')
+    .replace('href="icons/icon-192.png"', 'href="../icons/icon-192.png"')
+    .replace('<div class="vd-install-hint" id="vd-install-hint"', '<div class="vd-install-hint" id="vd-install-hint" hidden')
+    .replace('<section class="vd-empty" id="vd-empty" hidden>', explain + '\n  <section class="vd-empty" id="vd-empty" hidden>')
+    .replace('href="app/"', 'href="./"');
+  if (!html.includes('id="vd-app-install"') || !html.includes('rel="manifest"')) throw new Error('app page: install UI or manifest link missing');
+  writeFileSync(join(dist, 'app/index.html'), html);
+  writeFileSync(join(dist, 'app/manifest.webmanifest'), readFileSync(join(root, 'pages/app-manifest.webmanifest'), 'utf8'));
+}
+
 function writePwa() {
   const manifestText = readFileSync(join(root, 'pages/manifest.webmanifest'), 'utf8');
   const manifest = JSON.parse(manifestText);
+  if (manifest.file_handlers) throw new Error('main manifest must not declare file_handlers');
   writeFileSync(join(dist, 'manifest.webmanifest'), manifestText);
+  const appManifest = readFileSync(join(root, 'pages/app-manifest.webmanifest'), 'utf8');
+  mkdirSync(join(dist, 'app'), { recursive: true });
+  writeFileSync(join(dist, 'app/manifest.webmanifest'), appManifest);
   mkdirSync(join(dist, 'icons'), { recursive: true });
   const icons = [];
   for (const icon of manifest.icons || []) {
@@ -402,7 +431,7 @@ function writePwa() {
   // Lean precache: only the clean viewer and what it needs. The marketing homepage
   // (index.html), the sample pages, llms.txt and vdocmd-for-agents.md are not
   // precached; the service worker leaves them to the network.
-  const precache = ['vdocmd-viewer.html', USER_FRAME_FILE, 'manifest.webmanifest', ...icons, ...readdirSafe(join(dist, 'ext')).map((f) => 'ext/' + f)];
+  const precache = ['vdocmd-viewer.html', 'app/index.html', 'app/manifest.webmanifest', USER_FRAME_FILE, 'manifest.webmanifest', ...icons, ...readdirSafe(join(dist, 'ext')).map((f) => 'ext/' + f)];
   const hash = createHash('sha256');
   for (const p of precache) {
     hash.update(p + '\0');

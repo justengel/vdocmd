@@ -64,10 +64,10 @@ describe('editor packaging', () => {
     expect(out.some((o) => o.name.startsWith('edit'))).toBe(false);
     expect(existsSync(join(plain, 'edit'))).toBe(false);
   }, 180000);
-  it('the service worker does not precache the editor and keeps the 8 lean assets', () => {
+  it('the service worker does not precache the editor and keeps the lean assets', () => {
     const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
     const precache = JSON.parse(sw.match(/const PRECACHE = (\[[^\]]*\]);/)[1]);
-    expect(precache).toHaveLength(8);
+    expect(precache).toHaveLength(10);
     expect(precache.some((p) => /edit/.test(p))).toBe(false);
   });
   it('shared files are referenced one folder up; no manifest link', () => {
@@ -249,7 +249,7 @@ describe('custom 404 page', () => {
     expect(existsSync(join(plain, '404.html'))).toBe(false);
     const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
     const precache = JSON.parse(sw.match(/const PRECACHE = (\[[^\]]*\]);/)[1]);
-    expect(precache).toHaveLength(8);
+    expect(precache).toHaveLength(10);
     expect(precache).not.toContain('404.html');
   }, 180000);
 });

@@ -57,8 +57,8 @@ Write plain text, or let your AI agent write it. Read it as a real page.
 ### Plain text, rich UI
 Cards, tabs, collapsibles, trees, metrics, filterable tables and charts from short `:::` blocks that still read well as text.
 
-### 1-click install, double-click to open
-Install vdoc Markdown as an app and it opens `.vdocmd` files straight from your desktop. Pages reload live when you save.
+### Optional .md app
+The regular install is for offline viewing. Opening `.md` or `.vdocmd` files from the desktop is a separate optional install at [vdocmd.com/app/](https://vdocmd.com/app/). It adds the app to Open with and does not become the default unless you choose it.
 
 ### 100% local and offline
 Files are read in your browser and never uploaded. Once installed, the viewer works with Wi-Fi off, on a computer, phone or tablet.

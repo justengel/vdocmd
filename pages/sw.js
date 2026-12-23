@@ -19,7 +19,9 @@ function assetKey(url) {
   let p = url.pathname;
   if (!p.startsWith(scopePath)) return null;
   p = p.slice(scopePath.length);
-  return p === '' ? 'index.html' : p;
+  if (p === '' ) return 'index.html';
+  if (p === 'app' || p === 'app/') return 'app/index.html';
+  return p;
 }
 function isHtml(key) {
   return key === 'index.html' || /\.html$/.test(key);

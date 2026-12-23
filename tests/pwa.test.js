@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { buildViewer } from '../scripts/build-viewer.js';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import { createHash } from 'node:crypto';
 import { siblingReferences, handleLaunch, openHandle, createWatcher, initPwa, LS_INSTALL_DISMISSED } from '../viewer/pwa.js';
 
@@ -39,10 +40,23 @@ describe('hosted web app manifest', () => {
     expect(m.display).toBe('standalone');
     expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);
   });
-  it('registers .vdocmd files with the viewer (file_handlers, MIME key)', () => {
-    expect(manifest().file_handlers).toEqual([{ action: './vdocmd-viewer.html', accept: { 'text/x-vdocmd': ['.vdocmd'] } }]);
-    // each double-clicked file opens its own tab/view instead of replacing the open document
-    expect(manifest().launch_handler.client_mode).toBe('navigate-new');
+  it('does not register file handlers on the regular site install', () => {
+    expect(manifest().file_handlers).toBeUndefined();
+    expect(manifest().launch_handler).toBeUndefined();
+  });
+  it('registers .md and .vdocmd only on the opt-in app manifest', () => {
+    const app = JSON.parse(readFileSync(join(dist, 'app/manifest.webmanifest'), 'utf8'));
+    expect(app.id).toBe('./');
+    expect(app.scope).toBe('./');
+    expect(app.file_handlers).toEqual([{
+      action: './',
+      accept: { 'text/markdown': ['.md', '.markdown'], 'text/x-vdocmd': ['.vdocmd'] },
+    }]);
+    expect(app.launch_handler.client_mode).toBe('navigate-new');
+    const html = readFileSync(join(dist, 'app/index.html'), 'utf8');
+    expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
+    expect(html).toContain('id="vd-app-install"');
+    expect(html).toContain('does <strong>not</strong> become the default');
   });
   it('ships 192 and 512 icons, including maskable', () => {
     const icons = manifest().icons;
@@ -128,6 +142,8 @@ describe('hosted service worker', () => {
     const [name] = [...sw.stores.keys()];
     const keys = [...sw.stores.get(name).keys()].map((u) => new URL(u).pathname.slice(1)).sort();
     expect(keys).toEqual([
+      'app/index.html',
+      'app/manifest.webmanifest',
       'ext/vdocmd-ext-vd-chart.js',
       'icons/icon-192.png',
       'icons/icon-512.png',
@@ -178,6 +194,49 @@ describe('hosted service worker', () => {
     const nav = sw.dispatch(sw.request('https://vdocmd.com/vdocmd-viewer.html', { mode: 'navigate' }));
     expect(nav).not.toBeNull();
     expect(await (await nav).text()).toBe('net https://vdocmd.com/vdocmd-viewer.html');
+  });
+});
+
+describe('opt-in app page', () => {
+  it('renders a file delivered through launchQueue and does not prompt to install on load', async () => {
+    const html = readFileSync(join(dist, 'app/index.html'), 'utf8');
+    let consumer = null;
+    let prompted = 0;
+    const errors = [];
+    const vc = new VirtualConsole();
+    vc.on('jsdomError', (e) => errors.push(String(e && e.message ? e.message : e)));
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      url: 'https://vdocmd.com/app/',
+      virtualConsole: vc,
+      beforeParse(win) {
+        win.launchQueue = { setConsumer(fn) { consumer = fn; } };
+        win.addEventListener('beforeinstallprompt', (e) => {
+          const orig = e.prompt;
+          e.prompt = () => { prompted++; if (orig) orig.call(e); };
+        });
+      },
+    });
+    const doc = dom.window.document;
+    await new Promise((r) => setTimeout(r, 40));
+    expect(typeof consumer, errors.join(' | ')).toBe('function');
+    const event = new dom.window.Event('beforeinstallprompt');
+    event.prompt = () => { prompted++; };
+    event.preventDefault = () => {};
+    dom.window.dispatchEvent(event);
+    expect(prompted).toBe(0);
+    await consumer({
+      files: [{
+        kind: 'file',
+        name: 'notes.md',
+        getFile: async () => ({ name: 'notes.md', lastModified: 1, text: async () => '# Launched notes\n\nHello from the file.' }),
+      }],
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(doc.getElementById('vd-doc').textContent).toContain('Launched notes');
+    expect(doc.getElementById('vd-doc').textContent).toContain('Hello from the file.');
+    dom.window.close();
   });
 });
 
@@ -297,6 +356,12 @@ describe('install hint stays hidden once the web app is installed', () => {
     const again = fakeHostedPage(p.store);
     again.offerInstall();
     expect(again.hint.hidden).toBe(true);
+  });
+  it('does not call the install prompt when the page loads', () => {
+    let prompted = 0;
+    const p = fakeHostedPage();
+    p.fire('beforeinstallprompt', { preventDefault() {}, prompt() { prompted++; } });
+    expect(prompted).toBe(0);
   });
   it('does not remember a launch without files', async () => {
     const p = fakeHostedPage();

@@ -1402,6 +1402,8 @@ export function showDocument(src, name, origin = 'viewer') {
   markMissingImages(doc);
   enhance(doc);
   $('#vd-empty').hidden = true;
+  const appPage = $('#vd-app-page');
+  if (appPage) appPage.hidden = true;
   doc.hidden = false;
   const h1 = $('h1', doc);
   document.title = (h1 ? h1.textContent.trim() : name) || 'vdoc Markdown viewer';
@@ -1574,6 +1576,8 @@ export async function loadExternal(info) {
     setContext(null);
     showMessage(loadFailedMessage(info.input || info.source, e));
     $('#vd-empty').hidden = !$('#vd-doc').hidden;
+    const appPage = $('#vd-app-page');
+    if (appPage) appPage.hidden = !$('#vd-doc').hidden;
     return false;
   }
 }
@@ -1612,6 +1616,8 @@ function showConfirmCard(info) {
   const doc = $('#vd-doc');
   doc.parentNode.insertBefore(card, doc);
   $('#vd-empty').hidden = true;
+  const appPage = $('#vd-app-page');
+  if (appPage) appPage.hidden = true;
   try {
     btn.focus();
   } catch { /* not focusable yet */ }
@@ -2640,7 +2646,11 @@ async function boot() {
     }
   }
   // a file launched by the installed web app may already be shown
-  if ($('#vd-doc').hidden) $('#vd-empty').hidden = false;
+  if ($('#vd-doc').hidden) {
+    $('#vd-empty').hidden = false;
+    const appPage = $('#vd-app-page');
+    if (appPage) appPage.hidden = false;
+  }
   updateWarnings();
 }
 
