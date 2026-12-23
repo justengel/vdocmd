@@ -157,6 +157,46 @@ describe.skipIf(!CHROME)('headless Chromium print-to-PDF', () => {
     }
   }, 180000);
 
+  it('keeps a clear gap between consecutive boxes in every printable sample', async () => {
+    for (const name of ['chore-chart', 'weekly-schedule', 'sea-otters', 'road-trip']) {
+      const html = await renderToTemp(join(printables, name + '.vdocmd'));
+      const measured = await withChromePage(html, async ({ send, sessionId }) => {
+        const gaps = {};
+        for (const media of ['screen', 'print']) {
+          await send('Emulation.setEmulatedMedia', { media }, sessionId);
+          const r = await send('Runtime.evaluate', {
+            expression: `(() => {
+              const doc = document.querySelector('.vd-doc');
+              const boxes = [...doc.children].filter((el) => {
+                if (el.classList.contains('vd-pagebreak')) return false;
+                const s = getComputedStyle(el);
+                return s.display !== 'none' && el.getBoundingClientRect().height > 0;
+              });
+              const out = [];
+              for (let i = 0; i < boxes.length - 1; i++) {
+                const a = boxes[i].getBoundingClientRect();
+                const b = boxes[i + 1].getBoundingClientRect();
+                const boxed = (el) => el.matches('table, .vd-block, .vd-callout, .vd-cards, .vd-section, .vd-figure');
+                if (!boxed(boxes[i]) && !boxed(boxes[i + 1])) continue;
+                out.push({ a: boxes[i].className || boxes[i].tagName, b: boxes[i + 1].className || boxes[i + 1].tagName, gap: b.top - a.bottom });
+              }
+              return out;
+            })()`,
+            returnByValue: true,
+          }, sessionId);
+          gaps[media] = r.result.value;
+        }
+        return gaps;
+      }, { waitForMermaid: false });
+      for (const media of ['screen', 'print']) {
+        expect(measured[media].length, name + ' ' + media).toBeGreaterThan(0);
+        for (const g of measured[media]) {
+          expect(g.gap, `${name} ${media}: ${g.a} -> ${g.b}`).toBeGreaterThanOrEqual(12);
+        }
+      }
+    }
+  }, 120000);
+
   it('prints the chore chart as 1 portrait US Letter page', () => {
     expect(pages['chore-chart'].pages).toBe(1);
     expect(pages['chore-chart'].width).toBeGreaterThan(600);

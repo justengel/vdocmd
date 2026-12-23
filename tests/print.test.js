@@ -72,6 +72,9 @@ describe('print CSS', () => {
   it('sets a default letter @page', () => {
     expect(css).toMatch(/@page \{ size: letter portrait; margin: 0\.55in; \}/);
   });
+  it('gives plain Markdown tables a block margin so they do not touch the next box', () => {
+    expect(css).toMatch(/\.vd-doc > table[\s\S]*margin:\s*0 0 var\(--vd-sy-6/);
+  });
 });
 
 describe('printable samples', () => {

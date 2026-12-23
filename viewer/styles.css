@@ -261,7 +261,11 @@ code, kbd, pre { font-family: var(--vd-mono); font-size: .9em; }
 .vd-doc table { border-collapse: collapse; width: 100%; font-size: .95em; }
 .vd-doc th, .vd-doc td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--vd-border); vertical-align: top; }
 .vd-doc th { font-weight: 600; background: var(--vd-surface); }
-.vd-doc > table, .vd-child-body > table { display: block; overflow-x: auto; overflow-y: hidden; }
+.vd-doc > table, .vd-child-body > table, .vd-body > table {
+  display: block; overflow-x: auto; overflow-y: hidden;
+  margin: 0 0 var(--vd-sy-6, 24px);
+}
+.vd-doc > table:last-child, .vd-child-body > table:last-child, .vd-body > table:last-child { margin-bottom: 0; }
 .vd-doc input[type="checkbox"] { accent-color: var(--vd-accent); }
 /* Task lists: a decorative box, never a form control. Themes restyle .vd-check. */
 .vd-doc li.vd-task { list-style: none; }
