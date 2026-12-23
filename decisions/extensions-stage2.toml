@@ -51,11 +51,7 @@ explain = "On vdocmd.com you can add your own extension in Settings. You pick th
 decided_by = "Justin"
 impact = "high"
 test = "tests/viewer-install.test.js::is offered on the hosted viewer only, not on single-file pages or when local extensions are off"
-examples = [
-  { chosen = "Settings > Extensions > Install extension > acme-chart.vdocmd-ext.json > warning dialog > Install", lang = "text" },
-  { before = "Hosted viewer: only built-in extensions; your own need vdocmd open." },
-  { after = "Hosted viewer: ::: acme-chart renders in a sandboxed frame after you installed it in Settings." },
-]
+examples = [{ chosen = "Settings > Extensions > Install extension > acme-chart.vdocmd-ext.json > warning dialog > Install", lang = "text" }, { before = "Hosted viewer: only built-in extensions; your own need vdocmd open." }, { after = "Hosted viewer: ::: acme-chart renders in a sandboxed frame after you installed it in Settings." }]
 
 [[decision.rejected]]
 value = "no-installed-extensions"
