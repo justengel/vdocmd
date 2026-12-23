@@ -1,9 +1,9 @@
 diff --git a/viewer/index.html b/viewer/index.html
-index 000da8b..89e7007 100644
+index 2d89a9e..7066e2f 100644
 --- a/viewer/index.html
 +++ b/viewer/index.html
-@@ -79,7 +79,6 @@
-           <label><input type="radio" name="vd-print-theme" value="light"><span>Ink-saver</span></label>
+@@ -88,7 +88,6 @@
+           <label><input type="radio" name="vd-print-orient" value="landscape"><span>Landscape</span></label>
          </div>
        </fieldset>
 -      <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-source-setting"><span>Show source toggles</span></label>
@@ -11,10 +11,10 @@ index 000da8b..89e7007 100644
          <button type="button" class="vd-btn" id="vd-guide" title="Every block, option, extension and warning code in this viewer (also ?help)">Format guide</button>
        </div>
 diff --git a/viewer/main.js b/viewer/main.js
-index a397600..753ce1c 100644
+index ae5481e..a2e9042 100644
 --- a/viewer/main.js
 +++ b/viewer/main.js
-@@ -1984,7 +1984,11 @@ function initSettings() {
+@@ -2000,7 +2000,11 @@ function initSettings() {
    const box = $('#vd-source-setting');
    const all = $('#vd-source-all');
    const menu = $('#vd-settings');
