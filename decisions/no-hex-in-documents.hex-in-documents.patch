@@ -1,10 +1,10 @@
 diff --git a/src/spans.js b/src/spans.js
-index d30dae0..6a05e73 100644
+index 785e960..5265cfb 100644
 --- a/src/spans.js
 +++ b/src/spans.js
-@@ -59,6 +59,7 @@ export function isBuiltinWord(w) {
+@@ -60,6 +60,7 @@ export function isBuiltinWord(w) {
  export function parseSpanAttrs(text) {
-   const out = { badge: false, bold: false, highlight: false, dir: null, color: null, classes: [], names: [], unknown: [] };
+   const out = { badge: false, bold: false, highlight: false, line: false, lineSize: null, fill: false, icon: null, iconFlag: false, dir: null, color: null, classes: [], names: [], unknown: [] };
    for (const tok of String(text).trim().split(/\s+/).filter(Boolean)) {
 +    if (/^\.#?[0-9A-Fa-f]{6}$/.test(tok)) { out.color = 'tomato'; continue; }
      if (!/^\.[A-Za-z][\w-]*$/.test(tok)) {

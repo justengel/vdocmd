@@ -2,14 +2,11 @@
 id = "content-before-first-child-intro"
 rule = "Content before the first child renders as an intro above the children."
 why = "Nothing is lost."
-decided_by = "Justin (Dec 14, 1:11 AM)"
-test = "tests/pdt-behavior.test.js::pdt: content before the first child is an intro above the children"
 explain = "In blocks made of cards, tabs or columns, any text before the first card title is shown as an intro above the cards. It is never dropped or turned into an extra untitled card."
+decided_by = "Justin (Dec 14, 1:11 AM)"
 impact = "high"
-examples = [
-  { chosen = "::: cards\nTwo teams own this launch.\n\n### Build\nShips the parser.\n### QA\nOwns the tests.\n:::", alt = "Same text: the sentence becomes a first card with no title", lang = "vdocmd" },
-  { before = "::: cards\nTwo teams own this launch.\n\n### Build\nShips the parser.\n:::", after = "Renders: the sentence as an intro line above the Build card" },
-]
+test = "tests/pdt-behavior.test.js::pdt: content before the first child is an intro above the children"
+examples = [{ chosen = "::: cards\nTwo teams own this launch.\n\n### Build\nShips the parser.\n### QA\nOwns the tests.\n:::", alt = "Same text: the sentence becomes a first card with no title", lang = "vdocmd" }, { before = "::: cards\nTwo teams own this launch.\n\n### Build\nShips the parser.\n:::", after = "Renders: the sentence as an intro line above the Build card" }]
 
 [[decision.rejected]]
 value = "untitled-first-child"
@@ -20,14 +17,11 @@ patch = "content-before-first-child-intro.untitled-first-child.patch"
 id = "amber-alias-kept"
 rule = "amber is accepted as an alias of yellow."
 why = "Harmless: it only names the yellow token, and earlier drafts used amber."
-decided_by = "agent"
-test = "tests/pdt-behavior.test.js::pdt: amber is an alias of yellow"
 explain = "The color word amber still works and means exactly the same as yellow. Older drafts used amber, so those documents keep their colors."
+decided_by = "agent"
 impact = "medium"
-examples = [
-  { chosen = "[At risk]{.badge .amber}", alt = "[At risk]{.badge .amber}  -> amber unknown: plain gray badge with lint W209", lang = "vdocmd" },
-  { before = "[At risk]{.badge .amber}", after = "Renders: a yellow pill badge reading At risk (same as .yellow)" },
-]
+test = "tests/pdt-behavior.test.js::pdt: amber is an alias of yellow"
+examples = [{ chosen = "[At risk]{.badge .amber}", alt = "[At risk]{.badge .amber}  -> amber unknown: plain gray badge with lint W209", lang = "vdocmd" }, { before = "[At risk]{.badge .amber}", after = "Renders: a yellow pill badge reading At risk (same as .yellow)" }]
 
 [[decision.rejected]]
 value = "drop-amber-alias"
@@ -38,14 +32,11 @@ patch = "amber-alias-kept.drop-amber-alias.patch"
 id = "theme-class-words-in-style-values"
 rule = "Style values may list theme-defined class words as well as built-in class words."
 why = "Revision 5 said all visuals come from themes, and themes now define class words such as .brand."
-decided_by = "agent"
-test = "tests/pdt-behavior.test.js::pdt: style values may use theme-defined class words"
 explain = "A named style can use words your theme defines, like brand, as well as the built-in words. So Launch: badge brand gives a badge in your brand colors."
+decided_by = "agent"
 impact = "high"
-examples = [
-  { chosen = "---\ntheme: brand\nstyles:\n  status:\n    Launch: badge brand\n---", alt = "Same, but brand is refused (lint W214) because only built-in words are allowed", lang = "vdocmd" },
-  { before = "::: table style=status\n| Item | Status |\n|---|---|\n| Launch page | Launch |\n:::", after = "Renders: Launch as a pill in the theme's brand colors (white on blue in brand.theme.json)" },
-]
+test = "tests/pdt-behavior.test.js::pdt: style values may use theme-defined class words"
+examples = [{ chosen = "---\ntheme: brand\nstyles:\n  status:\n    Launch: badge brand\n---", alt = "Same, but brand is refused (lint W214) because only built-in words are allowed", lang = "vdocmd" }, { before = "::: table style=status\n| Item | Status |\n|---|---|\n| Launch page | Launch |\n:::", after = "Renders: Launch as a pill in the theme's brand colors (white on blue in brand.theme.json)" }]
 
 [[decision.rejected]]
 value = "style-values-built-in-only"
@@ -56,14 +47,11 @@ patch = "theme-class-words-in-style-values.style-values-built-in-only.patch"
 id = "mark-span-not-read"
 rule = "{.mark} is no longer read; highlight is the class word."
 why = "One highlight word keeps the vocabulary small."
-decided_by = "agent"
-test = "tests/pdt-behavior.test.js::pdt: mark span is not a highlight"
 explain = "Only .highlight highlights text; the older .mark word no longer does anything. One word per effect keeps the vocabulary small."
+decided_by = "agent"
 impact = "medium"
-examples = [
-  { chosen = "[sign off by Jan 8]{.highlight}", alt = "[sign off by Jan 8]{.mark}  (also highlights)", lang = "vdocmd" },
-  { before = "[sign off by Jan 8]{.mark}", after = "Renders: plain text, with lint W209 (unknown span word .mark)" },
-]
+test = "tests/pdt-behavior.test.js::pdt: mark span is not a highlight"
+examples = [{ chosen = "[sign off by Jan 8]{.highlight}", alt = "[sign off by Jan 8]{.mark}  (also highlights)", lang = "vdocmd" }, { before = "[sign off by Jan 8]{.mark}", after = "Renders: plain text, with lint W209 (unknown span word .mark)" }]
 
 [[decision.rejected]]
 value = "keep-mark-alias"

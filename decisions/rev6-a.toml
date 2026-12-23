@@ -2,14 +2,11 @@
 id = "highlight-is-highlight-class"
 rule = "Highlight is [really important]{.highlight}, a marker background colored by the theme."
 why = "==text== is not GFM and GitHub shows it literally."
-decided_by = "Justin (Dec 14, 1:11 AM)"
-test = "tests/pdt-behavior.test.js::pdt: highlight span renders a mark and double equals stays literal"
 explain = "To highlight words like a marker pen, write [text]{.highlight}; the theme picks the marker color. The ==text== form is not used because GitHub shows the equals signs literally."
+decided_by = "Justin (Dec 14, 1:11 AM)"
 impact = "high"
-examples = [
-  { chosen = "[finance must sign off by Jan 8]{.highlight}", alt = "==finance must sign off by Jan 8==", lang = "vdocmd" },
-  { before = "[finance must sign off by Jan 8]{.highlight}", after = "Renders: the words with a marker-style background colored by the theme" },
-]
+test = "tests/pdt-behavior.test.js::pdt: highlight span renders a mark and double equals stays literal"
+examples = [{ chosen = "[finance must sign off by Jan 8]{.highlight}", alt = "==finance must sign off by Jan 8==", lang = "vdocmd" }, { before = "[finance must sign off by Jan 8]{.highlight}", after = "Renders: the words with a marker-style background colored by the theme" }]
 
 [[decision.rejected]]
 value = "double-equals-highlight"
@@ -20,14 +17,11 @@ patch = "highlight-is-highlight-class.double-equals-highlight.patch"
 id = "no-hex-in-documents"
 rule = "Hex colors never appear in the document; themes may define class words with hex values."
 why = "Standard CSS color names give enough colors without hex clutter."
-decided_by = "Justin (Dec 14, 1:11 AM)"
-test = "tests/pdt-behavior.test.js::pdt: hex colors in a document are not color words"
 explain = "Documents name colors with words (red, teal, tomato), never codes like #ff6347. Exact brand colors go in a theme file, which can define its own word such as .brand."
+decided_by = "Justin (Dec 14, 1:11 AM)"
 impact = "high"
-examples = [
-  { chosen = "[Late]{.tomato}  [Launch]{.badge .brand}", alt = "[Late]{.#ff6347}", lang = "vdocmd" },
-  { before = "[Late]{.#ff6347}", after = "Renders: Late as plain text; the hex code is not a color (lint W209: unknown span word)" },
-]
+test = "tests/pdt-behavior.test.js::pdt: hex colors in a document are not color words"
+examples = [{ chosen = "[Late]{.tomato}  [Launch]{.badge .brand}", alt = "[Late]{.#ff6347}", lang = "vdocmd" }, { before = "[Late]{.#ff6347}", after = "Renders: Late as plain text; the hex code is not a color (lint W209: unknown span word)" }]
 
 [[decision.rejected]]
 value = "hex-in-documents"
@@ -38,14 +32,11 @@ patch = "no-hex-in-documents.hex-in-documents.patch"
 id = "arrow-not-derived-from-sign"
 rule = "The delta arrow is not derived from the plus or minus sign; it comes only from .up/.down/.flat."
 why = "Nothing automatic unless written."
-decided_by = "Justin (Dec 14, 1:11 AM)"
-test = "tests/pdt-behavior.test.js::pdt: the arrow is not derived from the plus or minus sign"
 explain = "A + or - in a number does not add an up or down arrow by itself. You get an arrow only when you write .up, .down or .flat, because a minus can be good news (churn going down, for example)."
+decided_by = "Justin (Dec 14, 1:11 AM)"
 impact = "high"
-examples = [
-  { chosen = "[-0.4%]{.down .green} vs Q3", alt = "[-0.4%]{.green} vs Q3  (arrow guessed from the minus sign)", lang = "vdocmd" },
-  { before = "[+8%]{.green}", after = "Renders: green +8% with no arrow" },
-]
+test = "tests/pdt-behavior.test.js::pdt: the arrow is not derived from the plus or minus sign"
+examples = [{ chosen = "[-0.4%]{.down .green} vs Q3", alt = "[-0.4%]{.green} vs Q3  (arrow guessed from the minus sign)", lang = "vdocmd" }, { before = "[+8%]{.green}", after = "Renders: green +8% with no arrow" }]
 
 [[decision.rejected]]
 value = "arrow-from-sign"
@@ -56,14 +47,11 @@ patch = "arrow-not-derived-from-sign.arrow-from-sign.patch"
 id = "theme-in-front-matter"
 rule = "A document includes a theme with front matter theme: NAME or theme: ./path/NAME."
 why = "GitHub collapses ::: blocks into one paragraph."
-decided_by = "Justin (Dec 14, 1:11 AM)"
-test = "tests/pdt-behavior.test.js::pdt: front matter theme: resolves a theme next to the document; a theme block does not"
 explain = "To use a theme, put theme: NAME (or theme: ./folder/NAME) in the front matter, the --- block at the very top of the file. NAME.theme.json next to the document is used, or a built-in theme with that name."
+decided_by = "Justin (Dec 14, 1:11 AM)"
 impact = "high"
-examples = [
-  { chosen = "---\ntheme: brand\n---\n# Launch plan", alt = "::: theme brand\n:::\n# Launch plan", lang = "vdocmd" },
-  { before = "---\ntheme: ./themes/brand\n---", after = "Loads themes/brand.theme.json from the document's folder; if it is missing, the default theme is used (lint W217)" },
-]
+test = "tests/pdt-behavior.test.js::pdt: front matter theme: resolves a theme next to the document; a theme block does not"
+examples = [{ chosen = "---\ntheme: brand\n---\n# Launch plan", alt = "::: theme brand\n:::\n# Launch plan", lang = "vdocmd" }, { before = "---\ntheme: ./themes/brand\n---", after = "Loads themes/brand.theme.json from the document's folder; if it is missing, the default theme is used (lint W217)" }]
 
 [[decision.rejected]]
 value = "triple-colon-theme-block"
@@ -74,14 +62,11 @@ patch = "theme-in-front-matter.triple-colon-theme-block.patch"
 id = "badge-color-span-syntax"
 rule = "Badges and colors use bracketed spans: [Done]{.badge .green}, [text]{.red}."
 why = "Pandoc/Djot spans are established prior art."
-decided_by = "Justin (Dec 14, 1:11 AM)"
-test = "tests/pdt-behavior.test.js::pdt: badge and color spans render as a badge and colored text"
 explain = "Badges and colored words are written as text in square brackets followed by look words in curly braces. [Done]{.badge .green} makes a green pill; [12% over plan]{.red} makes red text."
+decided_by = "Justin (Dec 14, 1:11 AM)"
 impact = "high"
-examples = [
-  { chosen = "[Done]{.badge .green}\nBudget is [12% over plan]{.red}.", alt = "🟢 Done\nBudget is 12% over plan 🔴", lang = "vdocmd" },
-  { before = "[Done]{.badge .green}", after = "Renders: a green pill badge reading Done" },
-]
+test = "tests/pdt-behavior.test.js::pdt: badge and color spans render as a badge and colored text"
+examples = [{ chosen = "[Done]{.badge .green}\nBudget is [12% over plan]{.red}.", alt = "🟢 Done\nBudget is 12% over plan 🔴", lang = "vdocmd" }, { before = "[Done]{.badge .green}", after = "Renders: a green pill badge reading Done" }]
 
 [[decision.rejected]]
 value = "emoji-only"

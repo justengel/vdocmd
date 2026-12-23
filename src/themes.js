@@ -105,9 +105,14 @@ export const BUILTIN_THEME_JSON = {
       },
     },
     print: {
+      'base-size': '14px',
+      'line-height': '1.35',
       styles: {
-        '.vd-child': { 'break-inside': 'avoid' },
+        '.vd-child': { 'break-inside': 'avoid', padding: '0 0 8px' },
+        '.vd-label': { padding: '6px 12px', margin: '0 0 6px' },
+        '.vd-callout': { padding: '8px 12px' },
         '.vd-lines': { 'break-inside': 'avoid' },
+        h1: { 'margin-bottom': '0.2em' },
       },
     },
   },

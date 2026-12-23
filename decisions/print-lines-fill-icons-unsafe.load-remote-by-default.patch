@@ -1,0 +1,12 @@
+diff --git a/viewer/main.js b/viewer/main.js
+index 741c50f..373d112 100644
+--- a/viewer/main.js
++++ b/viewer/main.js
+@@ -1353,7 +1353,6 @@ export function showDocument(src, name, origin = 'viewer') {
+   const doc = $('#vd-doc');
+   doc.innerHTML = res.html;
+   resolveRelativeUrls(doc, state.context.bases);
+-  gateRemoteResources(doc);
+   markMissingImages(doc);
+   enhance(doc);
+   $('#vd-empty').hidden = true;

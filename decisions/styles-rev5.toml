@@ -2,14 +2,11 @@
 id = "style-values-built-in-words-only"
 rule = "A named style's values may list only built-in class words: badge, the color words, bold, up/down/flat. No icon: or other visual properties; all visuals come from themes."
 why = "The author decided this simplification of named styles (Dec 14)."
-decided_by = "Justin"
-test = "tests/pdt-behavior.test.js::pdt: style values use only class words; icon: in a style has no effect"
 explain = "In a named style, each value lists only simple look words: badge, a color, bold, or up/down/flat. Icons and other visual details belong in the theme, not in the document."
+decided_by = "Justin"
 impact = "high"
-examples = [
-  { chosen = "styles:\n  status:\n    Done: badge green\n    Blocked: badge red bold", alt = "styles:\n  status:\n    Done: badge green icon:check", lang = "vdocmd" },
-  { before = "Done: badge green icon:check", after = "Renders: a green Done pill; icon:check is ignored (lint W214: unknown class word)" },
-]
+test = "tests/pdt-behavior.test.js::pdt: style values use only class words; icon: in a style has no effect"
+examples = [{ chosen = "styles:\n  status:\n    Done: badge green\n    Blocked: badge red bold", alt = "styles:\n  status:\n    Done: badge green icon:check", lang = "vdocmd" }, { before = "Done: badge green icon:check", after = "Renders: a green Done pill; icon:check is ignored (lint W214: unknown class word)" }]
 
 [[decision.rejected]]
 value = "icon-property-in-styles"
@@ -20,14 +17,11 @@ patch = "style-values-built-in-words-only.icon-property-in-styles.patch"
 id = "style-match-table-cells-exact"
 rule = "Style matching runs only where a block opts in with style=, and only against a table cell's whole text: exact and case-sensitive, surrounding whitespace trimmed. No prose matching."
 why = "The author decided this simplification of named styles (Dec 14)."
-decided_by = "Justin"
-test = "tests/pdt-behavior.test.js::pdt: style matching is exact and case-sensitive, whole table cells only"
 explain = "A style only touches tables in blocks that say style=, and a cell is styled only when its whole text equals a style value exactly, capital letters included. Words in ordinary sentences are never restyled."
+decided_by = "Justin"
 impact = "high"
-examples = [
-  { chosen = "::: table style=status\n| Task | Status |\n|---|---|\n| Docs | Done |\n| API | done |\n| Web | Done today |\n:::", alt = "Same table: done and Done today also become badges, and Done in paragraphs too", lang = "vdocmd" },
-  { before = "| Docs | Done |\n| API | done |\n| Web | Done today |", after = "Renders: only the first Done as a badge; done and Done today stay plain text" },
-]
+test = "tests/pdt-behavior.test.js::pdt: style matching is exact and case-sensitive, whole table cells only"
+examples = [{ chosen = "::: table style=status\n| Task | Status |\n|---|---|\n| Docs | Done |\n| API | done |\n| Web | Done today |\n:::", alt = "Same table: done and Done today also become badges, and Done in paragraphs too", lang = "vdocmd" }, { before = "| Docs | Done |\n| API | done |\n| Web | Done today |", after = "Renders: only the first Done as a badge; done and Done today stay plain text" }]
 
 [[decision.rejected]]
 value = "case-insensitive-prose-matching"
@@ -38,14 +32,11 @@ patch = "style-match-table-cells-exact.case-insensitive-prose-matching.patch"
 id = "inline-style-explicit-lookup"
 rule = "Inline [Done]{.status} is an explicit lookup in the named style."
 why = "The author decided this simplification of named styles (Dec 14)."
-decided_by = "Justin"
-test = "tests/pdt-behavior.test.js::pdt: inline style lookup looks the text up in the named style"
 explain = "Writing [Blocked]{.status} in a sentence looks up Blocked in your status style and shows it exactly like the table badge. It is how you reuse a style in running text."
+decided_by = "Justin"
 impact = "high"
-examples = [
-  { chosen = "The KMS quota is [Blocked]{.status} until January.", alt = "Same text, but .status is treated as an ordinary unknown class and Blocked stays plain", lang = "vdocmd" },
-  { before = "---\nstyles:\n  status:\n    Blocked: badge red\n---\nThe KMS quota is [Blocked]{.status} until January.", after = "Renders: Blocked as a red pill badge inside the sentence" },
-]
+test = "tests/pdt-behavior.test.js::pdt: inline style lookup looks the text up in the named style"
+examples = [{ chosen = "The KMS quota is [Blocked]{.status} until January.", alt = "Same text, but .status is treated as an ordinary unknown class and Blocked stays plain", lang = "vdocmd" }, { before = "---\nstyles:\n  status:\n    Blocked: badge red\n---\nThe KMS quota is [Blocked]{.status} until January.", after = "Renders: Blocked as a red pill badge inside the sentence" }]
 
 [[decision.rejected]]
 value = "inline-style-not-a-lookup"
@@ -56,14 +47,11 @@ patch = "inline-style-explicit-lookup.inline-style-not-a-lookup.patch"
 id = "style-column-filter-optional"
 rule = "The column filter style=status:Status is optional, and its header match is exact."
 why = "The author decided this simplification of named styles (Dec 14)."
-decided_by = "Justin"
-test = "tests/pdt-behavior.test.js::pdt: the column filter limits a style to one column, matching the header exactly"
 explain = "style=status:Status limits the style to the column whose header is exactly Status; plain style=status applies to every column. The header must match exactly, capital letters included."
+decided_by = "Justin"
 impact = "high"
-examples = [
-  { chosen = "::: table style=status:Status\n| Task | Status |\n|---|---|\n| Done | Done |\n:::", alt = "::: table style=status:Status  (the :Column part required on every table, or status also matching Status)", lang = "vdocmd" },
-  { before = "::: table style=status:Status\n| Task | Status |\n|---|---|\n| Done | Done |\n:::", after = "Renders: only the Status column's Done as a badge; the Task cell Done stays plain" },
-]
+test = "tests/pdt-behavior.test.js::pdt: the column filter limits a style to one column, matching the header exactly"
+examples = [{ chosen = "::: table style=status:Status\n| Task | Status |\n|---|---|\n| Done | Done |\n:::", alt = "::: table style=status:Status  (the :Column part required on every table, or status also matching Status)", lang = "vdocmd" }, { before = "::: table style=status:Status\n| Task | Status |\n|---|---|\n| Done | Done |\n:::", after = "Renders: only the Status column's Done as a badge; the Task cell Done stays plain" }]
 
 [[decision.rejected]]
 value = "column-filter-required"
@@ -74,14 +62,11 @@ patch = "style-column-filter-optional.column-filter-required.patch"
 id = "styles-no-style-references"
 rule = "Styles cannot reference other styles. Chaining is only style=a,b, where the later one wins. One value may list several words."
 why = "The author decided this simplification of named styles (Dec 14)."
-decided_by = "Justin"
-test = "tests/pdt-behavior.test.js::pdt: style chaining applies both styles and the later one wins"
 explain = "A style cannot borrow from another style. To combine styles, list both on the block, style=status,risk; if both define the same value, the later one wins."
+decided_by = "Justin"
 impact = "high"
-examples = [
-  { chosen = "::: table style=status,risk", alt = "styles:\n  risk:\n    include: status   (hypothetical: risk inherits status)\n    High: red bold", lang = "vdocmd" },
-  { before = "---\nstyles:\n  status:\n    Blocked: badge red\n  risk:\n    High: red bold\n---\n::: table style=status,risk", after = "Renders: Blocked cells as red pills and High cells as bold red text in the same table" },
-]
+test = "tests/pdt-behavior.test.js::pdt: style chaining applies both styles and the later one wins"
+examples = [{ chosen = "::: table style=status,risk", alt = "styles:\n  risk:\n    include: status   (hypothetical: risk inherits status)\n    High: red bold", lang = "vdocmd" }, { before = "---\nstyles:\n  status:\n    Blocked: badge red\n  risk:\n    High: red bold\n---\n::: table style=status,risk", after = "Renders: Blocked cells as red pills and High cells as bold red text in the same table" }]
 
 [[decision.rejected]]
 value = "styles-reference-styles"

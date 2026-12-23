@@ -1037,7 +1037,7 @@ body { line-height: var(--vd-lh); }
     height: auto !important;
     max-height: 9in;
   }
-  .vd-figure img, .vd-doc img { max-height: 2.6in; object-fit: contain; }
+  .vd-figure img, .vd-doc img { max-height: 2in; object-fit: contain; }
   .vd-mermaid, .vd-mermaid-svg, .vd-figure, .vd-ext {
     max-width: 100%;
     overflow: hidden;

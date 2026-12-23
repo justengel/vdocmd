@@ -1,20 +1,12 @@
 diff --git a/src/spans.js b/src/spans.js
-index d30dae0..03ffba4 100644
+index 785e960..39c9d65 100644
 --- a/src/spans.js
 +++ b/src/spans.js
-@@ -90,6 +90,7 @@ export function wordsToAttrs(words, classWords = new Set()) {
+@@ -111,6 +111,7 @@ export function wordsToAttrs(words, classWords = new Set()) {
+     else if (lw === 'short' || lw === 'long') a.lineSize = lw;
+     else if (lw === 'fill') a.fill = true;
+     else if (lw === 'icon') a.iconFlag = true;
++    else if (lw.startsWith('icon:')) { a.icon = 'star'; }
      else if (lw in DIRECTIONS) a.dir = lw;
      else if (lw in CORE_COLORS) a.color = CORE_COLORS[lw];
      else if (CSS_NAMED_COLORS.has(lw)) a.color = lw;
-+    else if (lw === 'icon' || lw.startsWith('icon:')) { a.icon = 'star'; }
-     else if (classWords.has(lw)) {
-       if (!a.classes.includes(lw)) a.classes.push(lw);
-     } else unknown.push(w);
-@@ -118,6 +119,7 @@ export function spanOpenHtml(a) {
-   if (a.bold) cls.push('vd-bold');
-   if (a.highlight) cls.push('vd-highlight');
-   for (const c of a.classes || []) if (/^[a-z][a-z0-9-]*$/.test(c)) cls.push('vd-cw-' + c);
-+  if (a.icon) cls.push('vd-icon-' + a.icon);
-   let attrs = ` class="${cls.join(' ')}"`;
-   if (a.color) attrs += ` data-color="${esc(a.color)}"`;
-   if (a.color && !(a.color in CORE_COLORS)) attrs += ' data-color-kind="css"';
