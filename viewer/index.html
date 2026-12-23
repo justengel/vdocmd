@@ -89,6 +89,9 @@
         </div>
       </fieldset>
       <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-source-setting"><span>Show source toggles</span></label>
+      <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-remote-always"><span>Always allow remote resources</span></label>
+      <p class="vd-theme-note">Remote images can show that you opened this document.</p>
+      <div class="vd-set-row"><button type="button" class="vd-btn" id="vd-remote-clear">Clear remembered approvals</button></div>
       <div class="vd-set-row">
         <button type="button" class="vd-btn" id="vd-guide" title="Every block, option, extension and warning code in this viewer (also ?help)">Format guide</button>
       </div>
@@ -97,11 +100,22 @@
   </details>
 </header>
 <aside class="vd-lint" id="vd-lint" hidden aria-labelledby="vd-lint-title">
-  <div class="vd-lint-head"><h2 id="vd-lint-title">Lint warnings</h2><button type="button" class="vd-btn" id="vd-lint-close">Close</button></div>
-  <ol class="vd-lint-list" id="vd-lint-list"></ol>
+  <div class="vd-lint-head"><h2 id="vd-lint-title">Warnings</h2><button type="button" class="vd-btn" id="vd-lint-close">Close</button></div>
+  <section class="vd-safety" id="vd-safety" hidden>
+    <div class="vd-safety-head">
+      <h3>Safety</h3>
+      <button type="button" class="vd-btn" id="vd-safety-load-all">Load all</button>
+      <button type="button" class="vd-btn" id="vd-safety-ignore-all">Ignore all</button>
+    </div>
+    <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-safety-remember"><span>Remember for this document</span></label>
+    <ul class="vd-safety-list" id="vd-safety-list"></ul>
+  </section>
+  <section class="vd-syntax" id="vd-syntax">
+    <h3>Syntax</h3>
+    <ol class="vd-lint-list" id="vd-lint-list"></ol>
+  </section>
 </aside>
 <main class="vd-main">
-  <div class="vd-unsafe" id="vd-unsafe" role="alert" hidden></div>
   <div class="vd-message" id="vd-message" role="status" hidden></div>
   <article class="vd-doc" id="vd-doc" hidden></article>
   <section class="vd-empty" id="vd-empty" hidden>

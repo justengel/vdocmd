@@ -102,7 +102,7 @@ export const WARNINGS = {
   W216: 'A span names a style that has no entry for that text.',
   W217: 'Theme not found or not allowed; the default theme is used.',
   W218: 'A print: setting can\'t be read (bad YAML, unknown key or invalid value); the default is used.',
-  W219: 'allow-unsafe is not true or false.',
+  W219: 'allow-unsafe is obsolete and ignored.',
   W220: 'Front matter after other content is ignored.',
   W301: 'Blocks nested more than 2 levels deep.',
   W302: '+++ is only a title or child marker on the first body line or in child blocks.',
@@ -271,7 +271,7 @@ export const FIXES = {
   W216: 'add an entry for that text to the style, or use another style',
   W217: 'use a built-in theme name or a ./NAME.theme.json next to the document',
   W218: 'use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light',
-  W219: 'write allow-unsafe: true or allow-unsafe: false',
+  W219: 'remove allow-unsafe; remote resources stay blocked until the reader allows them in the viewer',
   W220: 'move the --- front matter block to the top of the file, after the optional hidden header',
   W301: 'flatten the nesting to at most 2 levels',
   W302: 'only use +++ on the first body line or in cards, tabs, compare and board',
@@ -303,7 +303,6 @@ export const FRONT_MATTER = [
   { key: 'theme', description: 'a theme name or ./relative path', example: 'theme: slate' },
   { key: 'styles', description: 'named table-cell styles (see style=)', example: 'styles:\n  status:\n    Done: badge green' },
   { key: 'print', description: 'optional print setup: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light', example: 'print:\n  size: letter\n  orientation: portrait\n  margins: normal\n  page-numbers: false\n  theme: keep' },
-  { key: 'allow-unsafe', description: 'opt in to a viewer warning bar for remote resources; without it remote images on a local document never load and nothing is offered', example: 'allow-unsafe: true' },
 ];
 // The optional hidden first line (src/scan.js HEADER_RE).
 export const HEADER = { description: 'Optional hidden header: the guide URL in one exact HTML comment, on the first non-blank line. Blank lines may sit before it and before front matter. GitHub and the viewer hide it; it is metadata only (any other HTML is still escaped). Front matter after other content is ignored (W220).', example: '<!-- vdocmd: ' + GUIDE_URL + ' -->' };

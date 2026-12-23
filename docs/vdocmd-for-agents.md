@@ -294,7 +294,6 @@ Optional YAML between --- lines at the top (after the hidden header, if any). It
 - theme: a theme name or ./relative path
 - styles: named table-cell styles (see style=)
 - print: optional print setup: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light
-- allow-unsafe: opt in to a viewer warning bar for remote resources; without it remote images on a local document never load and nothing is offered
 
 ~~~text
 ---
@@ -308,7 +307,6 @@ print:
   margins: normal
   page-numbers: false
   theme: keep
-allow-unsafe: true
 ---
 ~~~
 
@@ -470,7 +468,7 @@ Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-e
 - W216: A span names a style that has no entry for that text. Fix: add an entry for that text to the style, or use another style.
 - W217: Theme not found or not allowed; the default theme is used. Fix: use a built-in theme name or a ./NAME.theme.json next to the document.
 - W218: A print: setting can't be read (bad YAML, unknown key or invalid value); the default is used. Fix: use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light.
-- W219: allow-unsafe is not true or false. Fix: write allow-unsafe: true or allow-unsafe: false.
+- W219: allow-unsafe is obsolete and ignored. Fix: remove allow-unsafe; remote resources stay blocked until the reader allows them in the viewer.
 - W220: Front matter after other content is ignored. Fix: move the --- front matter block to the top of the file, after the optional hidden header.
 - W301: Blocks nested more than 2 levels deep. Fix: flatten the nesting to at most 2 levels.
 - W302: +++ is only a title or child marker on the first body line or in child blocks. Fix: only use +++ on the first body line or in cards, tabs, compare and board.

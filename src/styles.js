@@ -79,13 +79,8 @@ export function readFrontMatter(bodyLines, firstLine, warn) {
   const styles = stylesEntry ? readStyles(stylesEntry.value.type === 'scalar' && stylesEntry.value.value === '' ? null : stylesEntry.value, warn) : new Map();
   const print = root ? printFromFrontMatter(root, warn) : defaultPrint();
   const unsafeEntry = mapGet(root, 'allow-unsafe');
-  let allowUnsafe = false;
-  if (unsafeEntry) {
-    const raw = unsafeEntry.value && unsafeEntry.value.type === 'scalar' ? String(unsafeEntry.value.value).trim().toLowerCase() : '';
-    if (raw === 'true' || raw === 'yes') allowUnsafe = true;
-    else if (raw !== 'false' && raw !== 'no' && raw !== '') warn('W219', unsafeEntry.line, 'allow-unsafe must be true or false');
-  }
-  return { root, theme, themeLine: themeEntry ? themeEntry.line : null, styles, print, printLine: printEntry ? printEntry.line : null, allowUnsafe };
+  if (unsafeEntry) warn('W219', unsafeEntry.line, 'allow-unsafe is obsolete and ignored; remote resources are always blocked until the reader allows them');
+  return { root, theme, themeLine: themeEntry ? themeEntry.line : null, styles, print, printLine: printEntry ? printEntry.line : null };
 }
 
 function styleLineRange(root, entry) {

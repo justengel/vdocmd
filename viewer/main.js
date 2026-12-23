@@ -35,6 +35,8 @@ const LS_FILE_THEMES = 'vdocmd:themes';
 const LS_SOURCE = 'vdocmd:source-toggles';
 const LS_PRINT_THEME = 'vdocmd:print-theme'; // keep | light; unset = follow the document
 const LS_PRINT_ORIENT = 'vdocmd:print-orient'; // auto | portrait | landscape
+const LS_REMOTE_ALWAYS = 'vdocmd:remote-always'; // '1' when Always allow remote resources is on
+const LS_REMOTE_OK = 'vdocmd:remote-ok'; // remembered per-document URL approvals
 const BARE_THEME_RE = /^[a-z0-9][\w-]*$/;
 
 const sanitize = makeSanitizer(DOMPurify);
@@ -64,10 +66,11 @@ const state = {
   storedThemeNames: new Set(),
   docCss: '',
   docPrint: defaultPrint(),
-  allowUnsafe: false,
   unsafeAll: false,
   unsafeUrls: new Set(),
   unsafeDoc: null,
+  safetyIgnored: false,
+  safetyItems: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -1194,25 +1197,65 @@ function rerenderMermaid() {
 // ---------------------------------------------------------------------------
 // lint panel
 
+function syntaxWarnings() {
+  return [...state.warnings, ...state.notes];
+}
+
+function warnLabel(safety, syntax) {
+  if (!safety && !syntax) return '0 warnings';
+  return `${safety} safety · ${syntax} syntax`;
+}
+
 function updateWarnings() {
   const btn = $('#vd-warn');
   const panel = $('#vd-lint');
   if (!btn || !panel) return;
-  const all = [...state.warnings, ...state.notes];
-  const n = all.length;
-  btn.textContent = n === 1 ? '1 warning' : `${n} warnings`;
-  // phones show just the count (CSS reads data-count; the text stays the label)
+  const syntax = syntaxWarnings();
+  const safety = state.safetyItems || [];
+  const n = syntax.length + safety.length;
+  btn.textContent = warnLabel(safety.length, syntax.length);
   btn.setAttribute('data-count', String(n));
-  btn.classList.toggle('has-warnings', n > 0);
+  btn.setAttribute('data-safety', String(safety.length));
+  btn.setAttribute('data-syntax', String(syntax.length));
+  btn.classList.toggle('has-warnings', syntax.length > 0);
+  btn.classList.toggle('has-safety', safety.length > 0 && !state.safetyIgnored);
+  btn.classList.toggle('safety-ignored', safety.length > 0 && state.safetyIgnored);
+  const safetyBox = $('#vd-safety', panel);
+  const safetyList = $('#vd-safety-list', panel);
+  if (safetyBox && safetyList) {
+    safetyBox.hidden = safety.length === 0;
+    safetyList.replaceChildren();
+    for (const item of safety) {
+      const li = document.createElement('li');
+      const url = document.createElement('code');
+      url.textContent = item.url;
+      li.append(url);
+      if (item.loaded) {
+        const loaded = document.createElement('span');
+        loaded.className = 'vd-safety-loaded';
+        loaded.textContent = 'Loaded';
+        li.append(loaded);
+      } else {
+        const btnLoad = document.createElement('button');
+        btnLoad.type = 'button';
+        btnLoad.className = 'vd-btn';
+        btnLoad.textContent = 'Load this one';
+        btnLoad.setAttribute('data-vd-load', item.url);
+        btnLoad.addEventListener('click', () => approveRemote([item.url]));
+        li.append(btnLoad);
+      }
+      safetyList.append(li);
+    }
+  }
   const listEl = $('#vd-lint-list', panel);
   listEl.replaceChildren();
-  if (!n) {
+  if (!syntax.length) {
     const li = document.createElement('li');
     li.className = 'vd-lint-ok';
-    li.textContent = 'No warnings. This document is lint-clean.';
+    li.textContent = 'No syntax warnings.';
     listEl.append(li);
   }
-  for (const w of all) {
+  for (const w of syntax) {
     const li = document.createElement('li');
     const ln = document.createElement('span');
     ln.className = 'vd-lint-line';
@@ -1226,11 +1269,11 @@ function updateWarnings() {
   }
 }
 
-function openLint() {
+function openLint(opts = {}) {
   const panel = $('#vd-lint');
   panel.hidden = false;
   $('#vd-warn').setAttribute('aria-expanded', 'true');
-  $('#vd-lint-close').focus();
+  if (opts.focus !== false) $('#vd-lint-close').focus();
 }
 function closeLint() {
   const panel = $('#vd-lint');
@@ -1342,11 +1385,11 @@ export function showDocument(src, name, origin = 'viewer') {
   state.docPicked = !!state.docTheme && !['default'].includes(String(res.theme || '').toLowerCase());
   state.docCss = res.css || '';
   state.docPrint = res.print || defaultPrint();
-  state.allowUnsafe = !!res.allowUnsafe;
   if (state.unsafeDoc !== state.src) {
     state.unsafeAll = false;
     state.unsafeUrls = new Set();
     state.unsafeDoc = state.src;
+    state.safetyIgnored = false;
   }
   refreshThemeCss();
   applyPrintSettings();
@@ -1366,6 +1409,7 @@ export function showDocument(src, name, origin = 'viewer') {
   if (fn) fn.textContent = name || '';
   applyTheme();
   updateWarnings();
+  maybeExpandSafety();
   // renderMermaid swaps each diagram <pre> for a <figure> synchronously before
   // it first awaits, so the source toggles are added after that swap.
   const drawn = renderMermaid(doc).then((r) => {
@@ -2190,13 +2234,67 @@ async function printDocument() {
   window.print();
 }
 
+function remoteAlways() {
+  return lsGet(LS_REMOTE_ALWAYS) === '1';
+}
+
+function docIdentity() {
+  return state.srcUrl || state.name || 'document';
+}
+
+function urlSetHash(urls) {
+  const s = [...new Set(urls)].sort().join('\n');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16);
+}
+
+function rememberedApprovals(urls) {
+  try {
+    const all = JSON.parse(lsGet(LS_REMOTE_OK) || '{}');
+    const rec = all[docIdentity()];
+    if (!rec || rec.setHash !== urlSetHash(urls)) return [];
+    return Array.isArray(rec.urls) ? rec.urls : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRememberedApprovals(allUrls, approved) {
+  let all = {};
+  try { all = JSON.parse(lsGet(LS_REMOTE_OK) || '{}'); } catch { all = {}; }
+  all[docIdentity()] = { setHash: urlSetHash(allUrls), urls: [...new Set(approved)].sort() };
+  lsSet(LS_REMOTE_OK, JSON.stringify(all));
+}
+
+function remoteAllowed(url, allUrls) {
+  if (remoteAlways()) return true;
+  if (state.unsafeAll || state.unsafeUrls.has(url)) return true;
+  return rememberedApprovals(allUrls).includes(url);
+}
+
+function approveRemote(urls) {
+  for (const url of urls) state.unsafeUrls.add(url);
+  const remember = $('#vd-safety-remember');
+  if (remember && remember.checked) {
+    const allUrls = (state.safetyItems || []).map((x) => x.url);
+    const approved = [...new Set([...(rememberedApprovals(allUrls)), ...state.unsafeUrls, ...(state.unsafeAll ? allUrls : [])])];
+    saveRememberedApprovals(allUrls, approved);
+  }
+  showDocument(state.src, state.name);
+}
+
+function maybeExpandSafety() {
+  if (!(state.safetyItems || []).length) return;
+  if (remoteAlways() || state.safetyIgnored) return;
+  if (state.safetyItems.every((x) => x.loaded)) return;
+  openLint({ focus: false });
+}
+
 function holdRemoteImages(html) {
-  const remoteDoc = state.context && (state.context.kind === 'src' || state.context.kind === 'external');
-  if (remoteDoc) return html;
   return String(html ?? '').replace(/<img\b[^>]*>/gi, (tag) => {
     const m = /\ssrc="([^"]*)"/i.exec(tag);
     if (!m || !isRemoteResource(m[1])) return tag;
-    if (state.allowUnsafe && (state.unsafeAll || state.unsafeUrls.has(m[1]))) return tag;
     return tag.replace(/\ssrc="[^"]*"/i, ` data-vd-remote="${m[1].replace(/"/g, '')}"`);
   });
 }
@@ -2210,51 +2308,32 @@ function isRemoteResource(src) {
   }
 }
 
-function renderUnsafeBar(blocked) {
-  const bar = $('#vd-unsafe');
-  if (!bar) return;
-  if (!state.allowUnsafe || !blocked.length) {
-    bar.hidden = true;
-    bar.innerHTML = '';
-    return;
-  }
-  bar.hidden = false;
-  const items = blocked.map((url, i) => `<li><code>${url.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</code> <button type="button" class="vd-btn" data-vd-load="${i}">Load this one</button></li>`).join('');
-  bar.innerHTML = `<strong>This document asked to load remote resources.</strong> Nothing loads until you allow it. Approval lasts only for this view.<ul>${items}</ul><button type="button" class="vd-btn" id="vd-unsafe-all">Allow all for this doc</button>`;
-  bar.querySelectorAll('[data-vd-load]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const url = blocked[Number(btn.getAttribute('data-vd-load'))];
-      if (url) state.unsafeUrls.add(url);
-      showDocument(state.src, state.name);
-    });
-  });
-  const all = bar.querySelector('#vd-unsafe-all');
-  if (all) all.addEventListener('click', () => {
-    state.unsafeAll = true;
-    showDocument(state.src, state.name);
-  });
-}
-
-// Local and embedded documents never load remote images unless the document
-// declares allow-unsafe: true and the reader approves each URL for this view.
-// A ?src= document is already remote, so its own images still load.
+// Every remote image is blocked until the reader allows it, unless Always
+// allow or a remembered approval for this document's current URL set applies.
+// Blocked and loaded remote URLs are always listed in the Safety panel.
 function gateRemoteResources(root) {
-  const remoteDoc = state.context && (state.context.kind === 'src' || state.context.kind === 'external');
-  const blocked = [];
-  if (remoteDoc) {
-    renderUnsafeBar([]);
-    return;
-  }
+  const found = [];
   for (const img of $$('img', root)) {
     const src = (img.getAttribute('src') || img.getAttribute('data-vd-remote') || '').trim();
     if (!isRemoteResource(src)) continue;
-    if (state.allowUnsafe && (state.unsafeAll || state.unsafeUrls.has(src))) continue;
-    img.setAttribute('data-vd-remote', src);
-    img.removeAttribute('src');
-    img.classList.add('vd-img-blocked');
-    blocked.push(src);
+    if (!found.includes(src)) found.push(src);
   }
-  renderUnsafeBar(blocked);
+  const items = [];
+  for (const img of $$('img', root)) {
+    const src = (img.getAttribute('src') || img.getAttribute('data-vd-remote') || '').trim();
+    if (!isRemoteResource(src)) continue;
+    const loaded = remoteAllowed(src, found);
+    img.setAttribute('data-vd-remote', src);
+    if (loaded) {
+      img.setAttribute('src', src);
+      img.classList.remove('vd-img-blocked');
+    } else {
+      img.removeAttribute('src');
+      img.classList.add('vd-img-blocked');
+    }
+  }
+  for (const url of found) items.push({ url, loaded: remoteAllowed(url, found) });
+  state.safetyItems = items;
 }
 
 function initPrint() {
@@ -2317,6 +2396,32 @@ function initToolbar() {
     });
   }
   $('#vd-warn').addEventListener('click', () => ($('#vd-lint').hidden ? openLint() : closeLint()));
+  const loadAll = $('#vd-safety-load-all');
+  if (loadAll) loadAll.addEventListener('click', () => {
+    state.unsafeAll = true;
+    approveRemote((state.safetyItems || []).map((x) => x.url));
+  });
+  const ignoreAll = $('#vd-safety-ignore-all');
+  if (ignoreAll) ignoreAll.addEventListener('click', () => {
+    state.safetyIgnored = true;
+    closeLint();
+    updateWarnings();
+  });
+  const always = $('#vd-remote-always');
+  if (always) {
+    always.checked = remoteAlways();
+    always.addEventListener('change', () => {
+      lsSet(LS_REMOTE_ALWAYS, always.checked ? '1' : null);
+      if (state.src) showDocument(state.src, state.name);
+    });
+  }
+  const clearRemote = $('#vd-remote-clear');
+  if (clearRemote) clearRemote.addEventListener('click', () => {
+    lsSet(LS_REMOTE_OK, null);
+    state.unsafeAll = false;
+    state.unsafeUrls = new Set();
+    if (state.src) showDocument(state.src, state.name);
+  });
   $('#vd-lint-close').addEventListener('click', () => {
     closeLint();
     $('#vd-warn').focus();

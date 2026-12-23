@@ -15,8 +15,9 @@ To write a .vdocmd document, read the format guide first. A document may start w
 - [Cheat sheet](https://vdocmd.com/cheat-sheet.html): every component on one page
 - [Extensions](https://vdocmd.com/extensions.html): vd-chart with all chart kinds
 - Printable samples in docs/samples/printables/: chore chart, weekly schedule, sea otter info sheet, road-trip checklist
-- Unsafe-gate demos in docs/samples/unsafe-gate/: with-declaration.vdocmd and without-declaration.vdocmd
-- Print features: []{.line}, ::: lines, [Sat]{.fill .yellow}, []{.icon .sun}, heading-font rounded, allow-unsafe gate
+- Remote-image demo in docs/samples/unsafe-gate/remote-images.vdocmd
+- Print features: []{.line}, ::: lines, [Sat]{.fill .yellow}, []{.icon .sun}, heading-font rounded
+- Remote images: always blocked until the reader allows them in the viewer Safety panel
 - Theme files: tokens plus an allowlisted `styles` map; see the format guide Themes section
 
 ## Optional

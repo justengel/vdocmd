@@ -95,7 +95,6 @@ export function render(src, opts = {}) {
     themes: sc ? sc.themes.map((r) => ({ ref: r.ref, id: r.id, origin: r.origin, classes: r.theme ? Object.keys(r.theme.classes) : [] })) : [],
     css: sc ? sc.themeCss : '',
     print: sc && sc.frontMatter && sc.frontMatter.print ? sc.frontMatter.print : { size: 'letter', orientation: 'portrait', margins: 'normal', pageNumbers: false, theme: 'keep' },
-    allowUnsafe: !!(sc && sc.frontMatter && sc.frontMatter.allowUnsafe),
     extensions: sc ? extensionBlocks(tokens, env, sanitize) : [],
   };
 }

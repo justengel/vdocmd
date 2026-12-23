@@ -907,7 +907,7 @@ DON'T
 | W404 | Child block with no titles | New |
 | W502 | A local image referenced by the document (`vdocmd lint`) is not in the document's folder | New |
 | W218 | A `print:` setting can't be read; the default is used | New |
-| W219 | `allow-unsafe` is not true or false | New |
+| W219 | `allow-unsafe` is obsolete and ignored | New |
 | W220 | Front matter after other content is ignored | New |
 
 Dropped: W207 (`exclude=`; now plain W202), W210 (unknown metric key; there are no metric keys), W212 (`(…)` hint; the old form is not carried forward).
@@ -1060,11 +1060,11 @@ Fill-in lines: `[]{.line}` draws a write-in underline; `.short` and `.long` chan
 
 Themes may set `heading-font: rounded` or `font: friendly` to use the bundled OFL faces Fredoka and Nunito. `vdocmd open --font FILE` and `node scripts/build-viewer.js --font FILE` embed a local font file in the built HTML.
 
-Front matter `allow-unsafe: true` lets the viewer offer blocked remote resources. The warning bar lists each URL with **Load this one** and **Allow all for this doc**. Approval lasts only for the current view and is never stored. Without that declaration, a local document never loads remote images and nothing is offered.
+Remote images are always blocked until the reader allows them. The warnings panel lists each URL under **Safety**, with **Load this one**, **Load all** and **Ignore all**. Approval lasts only for the current view unless **Remember for this document** is checked, or Settings **Always allow remote resources** is on. The obsolete front matter key `allow-unsafe` is ignored with W219.
 
 Everyday printable samples live in [`docs/samples/printables/`](docs/samples/printables/): a kids' chore chart, a landscape weekly schedule, a sea otter info sheet and a two-page road-trip checklist.
 
-Unsafe-gate demos live in [`docs/samples/unsafe-gate/`](docs/samples/unsafe-gate/): one document with `allow-unsafe: true` and the same remote images without that declaration.
+The remote-image demo lives in [`docs/samples/unsafe-gate/remote-images.vdocmd`](docs/samples/unsafe-gate/remote-images.vdocmd).
 
 ---
 

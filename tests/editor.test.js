@@ -158,7 +158,7 @@ describe('editor behaviour (jsdom)', () => {
     expect(v.$('vd-warn').textContent).toBe('0 warnings');
     v.type('# Doc\n\n::: callout\nUnclosed block');
     await sleep(400);
-    expect(v.$('vd-warn').textContent).toMatch(/^[1-9]\d* warnings?$/);
+    expect(v.$('vd-warn').textContent).toMatch(/syntax/);
     expect(v.$('vd-lint-list').textContent).toMatch(/Line \d+/);
     v.type('# Doc\n\nFine.');
     await sleep(400);

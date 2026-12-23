@@ -58,16 +58,16 @@ describe('icons', () => {
   });
 });
 
-describe('fonts and allow-unsafe', () => {
+describe('fonts and obsolete allow-unsafe', () => {
   it('maps heading-font rounded to the bundled OFL faces', () => {
     expect(FONT_ALIASES.rounded).toMatch(/Fredoka/);
     expect(readFileSync(join(root, 'assets/fonts/OFL-Fredoka.txt'), 'utf8')).toMatch(/SIL OPEN FONT LICENSE/);
     expect(readFileSync(join(root, 'assets/fonts/OFL-Nunito.txt'), 'utf8')).toMatch(/SIL OPEN FONT LICENSE/);
   });
-  it('reads allow-unsafe and warns W219 for a bad value', () => {
-    expect(render('---\nallow-unsafe: true\n---\n\n# Hi\n').allowUnsafe).toBe(true);
-    expect(render('# Hi\n').allowUnsafe).toBe(false);
-    expect(lint('---\nallow-unsafe: maybe\n---\n\n# Hi\n').map((w) => w.code)).toContain('W219');
+  it('warns W219 that allow-unsafe is obsolete and ignored', () => {
+    const w = lint('---\nallow-unsafe: true\n---\n\n# Hi\n');
+    expect(w.map((x) => x.code)).toContain('W219');
+    expect(w.find((x) => x.code === 'W219').message).toMatch(/obsolete and ignored/);
   });
 });
 
@@ -96,25 +96,17 @@ describe('viewer remote resource gate', () => {
     expect(pages['vdocmd-viewer-lite.html']).toMatch(/font-family:Fredoka/);
   });
 
-  it('never loads a remote image when allow-unsafe is not declared', () => {
+  it('always blocks a remote image and reports it in the Safety panel', () => {
     const { doc } = view('# Hi\n\n![x](https://example.com/x.png)\n');
     const img = doc.querySelector('#vd-doc img');
     expect(img).not.toBeNull();
     expect(img.getAttribute('src')).toBeNull();
     expect(img.getAttribute('data-vd-remote')).toBe('https://example.com/x.png');
-    expect(doc.getElementById('vd-unsafe').hidden).toBe(true);
-  });
-
-  it('offers Load this one only when allow-unsafe is true, and does not persist approval', () => {
-    const src = '---\nallow-unsafe: true\n---\n\n# Hi\n\n![x](https://example.com/x.png)\n';
-    const { doc } = view(src);
-    const bar = doc.getElementById('vd-unsafe');
-    expect(bar.hidden).toBe(false);
-    expect(bar.textContent).toMatch(/Load this one/);
-    expect(bar.textContent).toMatch(/Allow all for this doc/);
-    expect(doc.querySelector('#vd-doc img').getAttribute('src')).toBeNull();
-    bar.querySelector('[data-vd-load]').click();
+    expect(doc.getElementById('vd-lint').hidden).toBe(false);
+    expect(doc.getElementById('vd-safety').hidden).toBe(false);
+    expect(doc.getElementById('vd-warn').textContent).toMatch(/1 safety/);
+    expect(doc.getElementById('vd-safety').textContent).toMatch(/Load this one/);
+    doc.querySelector('[data-vd-load]').click();
     expect(doc.querySelector('#vd-doc img').getAttribute('src')).toBe('https://example.com/x.png');
-    expect(doc.getElementById('vd-unsafe').hidden).toBe(true);
   });
 });
