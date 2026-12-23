@@ -456,18 +456,14 @@ function vdocmdBlock(state, startLine, endLine, silent) {
   if (!sc) return false;
   const li = sc.info[startLine];
   if (!li) return false;
-  if (li.kind === 'header') {
-    // the hidden <!-- vdocmd: ... --> first line, plus any front matter after it
-    if (startLine !== 0) return false;
+  if (sc.preambleEnd > 0 && startLine < sc.preambleEnd) {
+    // leading blank lines, the hidden header, and front matter
     if (silent) return true;
-    state.line = sc.frontMatter ? sc.frontMatter.end : 1;
+    state.line = sc.preambleEnd;
     return true;
   }
-  if (li.kind === 'frontmatter') {
-    if (!sc.frontMatter || startLine !== sc.frontMatter.start) return false;
-    if (silent) return true;
-    state.line = sc.frontMatter.end;
-    return true;
+  if (li.kind === 'header' || li.kind === 'frontmatter' || (li.kind === 'blank' && startLine < (sc.preambleEnd || 0))) {
+    return false;
   }
   if (li.kind !== 'open') return false;
   if (state.sCount[startLine] - state.blkIndent >= 4) return false;

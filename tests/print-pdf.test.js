@@ -37,12 +37,14 @@ function pdfInfo(buf) {
 
 function printPdf(htmlPath, pdfPath) {
   if (existsSync(pdfPath)) writeFileSync(pdfPath, '');
+  const dir = mkdtempSync(join(tmpdir(), 'vdocmd-print-chrome-'));
   const chrome = spawn(CHROME, [
     '--headless=new',
     '--disable-gpu',
     '--no-sandbox',
     '--disable-dev-shm-usage',
     '--no-first-run',
+    `--user-data-dir=${dir}`,
     '--no-pdf-header-footer',
     `--print-to-pdf=${pdfPath}`,
     pathToFileURL(htmlPath).href,

@@ -1,10 +1,10 @@
 diff --git a/viewer/main.js b/viewer/main.js
-index 741c50f..373d112 100644
+index ad962af..3f5fcd0 100644
 --- a/viewer/main.js
 +++ b/viewer/main.js
-@@ -1353,7 +1353,6 @@ export function showDocument(src, name, origin = 'viewer') {
-   const doc = $('#vd-doc');
-   doc.innerHTML = res.html;
+@@ -1355,7 +1355,6 @@ export function showDocument(src, name, origin = 'viewer') {
+   // starts a fetch that the gate would then have to undo.
+   doc.innerHTML = holdRemoteImages(res.html);
    resolveRelativeUrls(doc, state.context.bases);
 -  gateRemoteResources(doc);
    markMissingImages(doc);

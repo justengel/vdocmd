@@ -281,7 +281,7 @@ Aliases: note = callout note; info = callout info; tip = callout tip; success = 
 
 ## Hidden header
 
-Optional first line: the guide URL in one exact HTML comment. GitHub and the viewer hide it; it is metadata only (any other HTML is still escaped).
+Optional hidden header: the guide URL in one exact HTML comment, on the first non-blank line. Blank lines may sit before it and before front matter. GitHub and the viewer hide it; it is metadata only (any other HTML is still escaped). Front matter after other content is ignored (W220).
 
 ~~~text
 <!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
@@ -471,6 +471,7 @@ Blocked on purpose: `position`, `z-index`, `transform`, `visibility`, `pointer-e
 - W217: Theme not found or not allowed; the default theme is used. Fix: use a built-in theme name or a ./NAME.theme.json next to the document.
 - W218: A print: setting can't be read (bad YAML, unknown key or invalid value); the default is used. Fix: use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light.
 - W219: allow-unsafe is not true or false. Fix: write allow-unsafe: true or allow-unsafe: false.
+- W220: Front matter after other content is ignored. Fix: move the --- front matter block to the top of the file, after the optional hidden header.
 - W301: Blocks nested more than 2 levels deep. Fix: flatten the nesting to at most 2 levels.
 - W302: +++ is only a title or child marker on the first body line or in child blocks. Fix: only use +++ on the first body line or in cards, tabs, compare and board.
 - W303: "--- Label" is not a child marker; write "+++ Label". Fix: write "+++ Label" instead of "--- Label".

@@ -907,6 +907,8 @@ DON'T
 | W404 | Child block with no titles | New |
 | W502 | A local image referenced by the document (`vdocmd lint`) is not in the document's folder | New |
 | W218 | A `print:` setting can't be read; the default is used | New |
+| W219 | `allow-unsafe` is not true or false | New |
+| W220 | Front matter after other content is ignored | New |
 
 Dropped: W207 (`exclude=`; now plain W202), W210 (unknown metric key; there are no metric keys), W212 (`(…)` hint; the old form is not carried forward).
 
@@ -982,7 +984,7 @@ A manifest may name a boolean prop in `tableView` (vd-chart: `table`, default `t
 
 ### 14.10 Hidden header (decided by Justin, Dec 15, 2026)
 
-A document may start with exactly `<!-- vdocmd: VALUE -->` on line 1 (VALUE without spaces, quotes or angle brackets; usually the format guide URL). It is read as metadata and never output; GitHub hides it as an HTML comment, like markdownlint and prettier directive comments. Front matter may follow on line 2. Anything else, including the same comment on another line, stays escaped HTML (W501).
+A document may start with exactly `<!-- vdocmd: VALUE -->` on the first non-blank line (VALUE without spaces, quotes or angle brackets; usually the format guide URL). It is read as metadata and never output; GitHub hides it as an HTML comment, like markdownlint and prettier directive comments. Blank lines may sit before that header and between the header and front matter. Front matter after other content is ignored and lint reports W220. Anything else, including the same comment after body text, stays escaped HTML (W501).
 
 ## Decided
 
