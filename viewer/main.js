@@ -1351,7 +1351,9 @@ export function showDocument(src, name, origin = 'viewer') {
   refreshThemeCss();
   applyPrintSettings();
   const doc = $('#vd-doc');
-  doc.innerHTML = res.html;
+  // Strip remote image URLs before the HTML is parsed, so the browser never
+  // starts a fetch that the gate would then have to undo.
+  doc.innerHTML = holdRemoteImages(res.html);
   resolveRelativeUrls(doc, state.context.bases);
   gateRemoteResources(doc);
   markMissingImages(doc);
@@ -2188,6 +2190,17 @@ async function printDocument() {
   window.print();
 }
 
+function holdRemoteImages(html) {
+  const remoteDoc = state.context && (state.context.kind === 'src' || state.context.kind === 'external');
+  if (remoteDoc) return html;
+  return String(html ?? '').replace(/<img\b[^>]*>/gi, (tag) => {
+    const m = /\ssrc="([^"]*)"/i.exec(tag);
+    if (!m || !isRemoteResource(m[1])) return tag;
+    if (state.allowUnsafe && (state.unsafeAll || state.unsafeUrls.has(m[1]))) return tag;
+    return tag.replace(/\ssrc="[^"]*"/i, ` data-vd-remote="${m[1].replace(/"/g, '')}"`);
+  });
+}
+
 function isRemoteResource(src) {
   if (!/^https?:/i.test(src || '')) return false;
   try {
@@ -2233,7 +2246,7 @@ function gateRemoteResources(root) {
     return;
   }
   for (const img of $$('img', root)) {
-    const src = (img.getAttribute('src') || '').trim();
+    const src = (img.getAttribute('src') || img.getAttribute('data-vd-remote') || '').trim();
     if (!isRemoteResource(src)) continue;
     if (state.allowUnsafe && (state.unsafeAll || state.unsafeUrls.has(src))) continue;
     img.setAttribute('data-vd-remote', src);

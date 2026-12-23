@@ -1062,6 +1062,8 @@ Front matter `allow-unsafe: true` lets the viewer offer blocked remote resources
 
 Everyday printable samples live in [`docs/samples/printables/`](docs/samples/printables/): a kids' chore chart, a landscape weekly schedule, a sea otter info sheet and a two-page road-trip checklist.
 
+Unsafe-gate demos live in [`docs/samples/unsafe-gate/`](docs/samples/unsafe-gate/): one document with `allow-unsafe: true` and the same remote images without that declaration.
+
 ---
 
 ## Cheat sheet examples (V1.3)

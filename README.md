@@ -83,6 +83,8 @@ Files are read locally and never uploaded, pages re-render when you save, and it
 
 Printable examples: [chore chart](docs/samples/printables/chore-chart.vdocmd), [weekly schedule](docs/samples/printables/weekly-schedule.vdocmd), [sea otter info sheet](docs/samples/printables/sea-otters.vdocmd), [road-trip checklist](docs/samples/printables/road-trip.vdocmd).
 
+Unsafe-gate demos: [with `allow-unsafe: true`](docs/samples/unsafe-gate/with-declaration.vdocmd) and [without the declaration](docs/samples/unsafe-gate/without-declaration.vdocmd).
+
 **Full docs:** [README.vdocmd in the vdoc Markdown viewer](https://vdocmd.com/?src=github.com/justengel/vdocmd/blob/main/README.vdocmd) has the complete interactive documentation: syntax reference, offline opener, developer CLI, extensions, security model and development.
 
 [MIT](LICENSE)

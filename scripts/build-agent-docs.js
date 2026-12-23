@@ -40,6 +40,7 @@ export function llmsTxt() {
     '- [Cheat sheet](' + SITE_URL + 'cheat-sheet.html): every component on one page',
     '- [Extensions](' + SITE_URL + 'extensions.html): vd-chart with all chart kinds',
     '- Printable samples in docs/samples/printables/: chore chart, weekly schedule, sea otter info sheet, road-trip checklist',
+    '- Unsafe-gate demos in docs/samples/unsafe-gate/: with-declaration.vdocmd and without-declaration.vdocmd',
     '- Print features: []{.line}, ::: lines, [Sat]{.fill .yellow}, []{.icon .sun}, heading-font rounded, allow-unsafe gate',
     '- Theme files: tokens plus an allowlisted `styles` map; see the format guide Themes section',
     '',
