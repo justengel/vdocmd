@@ -1,0 +1,46 @@
+<!-- vdocmd: https://vdocmd.com/vdocmd-for-agents.md -->
+---
+print:
+  size: letter
+  orientation: portrait
+  margins: narrow
+  page-numbers: false
+  theme: keep
+---
+
+# All About Sea Otters
+
+A one-page school project sheet. Sea otters live in cold coastal water and spend the day floating, grooming, and hunting.
+
+::: section cols=2 density=compact
+::: figure
+![A sea otter floating on its back in kelp, holding a shell on its belly](sea-otter.svg)
+
+A sea otter resting in kelp.
+:::
+
+Sea otters are marine mammals. They wrap themselves in kelp so they do not drift while they sleep. Their fur is the densest of any animal, which keeps them warm.
+
+They use rocks as tools to crack clams, mussels, and sea urchins, then eat while floating on their backs.
+
+:::
+
+::: callout tip
+### Fun facts
+- An otter may eat about a quarter of its body weight in food each day.
+- Pups ride on a parent's belly so they stay dry and warm.
+- Otters hold paws while sleeping in groups called rafts.
+:::
+
+::: cards cols=2
+### Quick stats
+- Length: about 4 feet
+- Weight: 45–65 pounds
+- Lifespan: 15–20 years
+- Group name: a raft
+
+### Habitat and diet
+- Habitat: kelp forests on the North Pacific coast
+- Diet: urchins, crabs, clams, mussels, snails
+- Role: they keep urchins from eating the kelp
+:::

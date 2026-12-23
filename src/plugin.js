@@ -401,6 +401,11 @@ function renderBlock(state, b) {
       pushHtml(state, '</figure>');
       return;
     }
+    case 'pagebreak': {
+      pushHtml(state, `<div class="vd-pagebreak"${base({ role: 'separator', 'aria-label': 'Page break' })}></div>`);
+      if (hasContent(lines, start, end)) tokenizeRange(state, start, end);
+      return;
+    }
     case 'section': {
       // cols=N puts the section's direct children side by side (the title
       // spans every column); cols=auto fits as many columns as the width allows

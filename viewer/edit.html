@@ -53,8 +53,9 @@ body.vd-ed-resizing { cursor: col-resize; user-select: none; }
 }
 @media print {
   body[data-vd-editor] { height: auto; display: block; overflow: visible; }
-  .vd-ed-source, .vd-ed-divider { display: none !important; }
+  .vd-ed-source, .vd-ed-divider, .vd-ed-panes { display: none !important; }
   .vd-ed-preview { overflow: visible; }
+  .vd-ed-split { display: block; }
 }
 </style>
 </head>
@@ -72,6 +73,7 @@ body.vd-ed-resizing { cursor: col-resize; user-select: none; }
   </div>
   <button type="button" class="vd-btn" id="vd-open" title="Open a .vdocmd or .md file from this computer">Open</button>
   <button type="button" class="vd-btn" id="vd-ed-save" title="Save (Ctrl+S)">Save</button>
+  <button type="button" class="vd-btn" id="vd-print" title="Print or save as PDF">Print / PDF</button>
   <input type="file" id="vd-ed-file" accept=".vdocmd,.md,.markdown,.txt,text/markdown,text/plain" hidden>
   <input type="file" id="vd-file" accept=".vdocmd,.md,.markdown,.json,text/markdown,text/plain" multiple hidden>
   <input type="file" id="vd-theme-file" accept=".json,application/json" multiple hidden>
@@ -127,6 +129,13 @@ body.vd-ed-resizing { cursor: col-resize; user-select: none; }
           <label><input type="radio" name="vd-fontsize" value="small"><span>Small</span></label>
           <label><input type="radio" name="vd-fontsize" value="medium" checked><span>Medium</span></label>
           <label><input type="radio" name="vd-fontsize" value="large"><span>Large</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="vd-set-group">
+        <legend>Print style</legend>
+        <div class="vd-seg" id="vd-print-theme">
+          <label><input type="radio" name="vd-print-theme" value="keep" checked><span>Keep colors</span></label>
+          <label><input type="radio" name="vd-print-theme" value="light"><span>Ink-saver</span></label>
         </div>
       </fieldset>
       <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-source-setting"><span>Show source toggles</span></label>

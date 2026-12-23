@@ -30,6 +30,7 @@ export const BLOCK_INFO = {
   details: { description: 'A collapsible section; the title heading is the summary.', example: '::: details\n### Raw numbers\nAll 40 rows are in the appendix.\n:::' },
   figure: { description: 'An image with a caption.', example: '::: figure width=wide\n![Architecture](arch.png)\n\nThe new write path.\n:::' },
   section: { description: 'Scopes a theme, density or table style to part of the document; cols=2..4 puts its direct children (for example nested blocks) side by side.', example: '::: section cols=2\n::: callout tip\nLeft column.\n:::\n\n::: callout note\nRight column.\n:::\n\n:::' },
+  pagebreak: { description: 'A page break for printing. On screen it is a thin dashed divider; on paper the next content starts on a new page.', example: '::: pagebreak\n:::' },
 };
 
 const OPTION_INFO = {
@@ -95,6 +96,7 @@ export const WARNINGS = {
   W215: 'A style value matches no table cell (often a typo).',
   W216: 'A span names a style that has no entry for that text.',
   W217: 'Theme not found or not allowed; the default theme is used.',
+  W218: 'A print: setting can\'t be read (bad YAML, unknown key or invalid value); the default is used.',
   W301: 'Blocks nested more than 2 levels deep.',
   W302: '+++ is only a title or child marker on the first body line or in child blocks.',
   W303: '"--- Label" is not a child marker; write "+++ Label".',
@@ -256,6 +258,7 @@ export const FIXES = {
   W215: 'fix the value so it matches a table cell exactly (case-sensitive)',
   W216: 'add an entry for that text to the style, or use another style',
   W217: 'use a built-in theme name or a ./NAME.theme.json next to the document',
+  W218: 'use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light',
   W301: 'flatten the nesting to at most 2 levels',
   W302: 'only use +++ on the first body line or in cards, tabs, compare and board',
   W303: 'write "+++ Label" instead of "--- Label"',
@@ -285,6 +288,7 @@ export const TOOLS = [
 export const FRONT_MATTER = [
   { key: 'theme', description: 'a theme name or ./relative path', example: 'theme: slate' },
   { key: 'styles', description: 'named table-cell styles (see style=)', example: 'styles:\n  status:\n    Done: badge green' },
+  { key: 'print', description: 'optional print setup: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light', example: 'print:\n  size: letter\n  orientation: portrait\n  margins: normal\n  page-numbers: false\n  theme: keep' },
 ];
 // The optional hidden first line (src/scan.js HEADER_RE).
 export const HEADER = { description: 'Optional first line: the guide URL in one exact HTML comment. GitHub and the viewer hide it; it is metadata only (any other HTML is still escaped).', example: '<!-- vdocmd: ' + GUIDE_URL + ' -->' };
@@ -300,7 +304,7 @@ export function agentsSection(guideUrl) {
     'Decision and review documents in this project are vdoc Markdown files (.vdocmd): GitHub Markdown plus ::: blocks. Full guide: ' + guideUrl,
     '',
     '- Open a block with "::: NAME key=value flag" on one line and close it with ":::" alone.',
-    '- Blocks: callout (note|info|tip|success|warning|danger), cards, tabs, compare, board, metrics, progress, timeline, props, steps, tree, table, details, figure, section.',
+    '- Blocks: callout (note|info|tip|success|warning|danger), cards, tabs, compare, board, metrics, progress, timeline, props, steps, tree, table, details, figure, section, pagebreak.',
     '- Titles go in the body as "### Title" or "+++ Title", never on the opener.',
     '- Spans: [Done]{.badge .green}, [12% over plan]{.red}, [+8%]{.up .green}, [key point]{.highlight}.',
     '- Charts: "::: vd-chart kind=bar|line|area|scatter|stacked|pie x=Col y=Col,Col" around a plain Markdown table.',

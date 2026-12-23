@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- First-class printing and PDF export. The viewer keeps theme colors on paper (`print-color-adjust: exact`) and Settings has a **Print style** choice: Keep theme colors, or Ink-saver / light paper. Optional front matter `print:` sets `size` (`letter` or `a4`), `orientation`, `margins` (`normal`, `narrow`, `wide`), `page-numbers` and `theme` (`keep` or `light`). `::: pagebreak` is a dashed divider on screen and a page break when printing. Mermaid diagrams, charts, images and wide tables scale to the page. The viewer and editor toolbars have a **Print / PDF** button. Four printable samples are in `docs/samples/printables/`.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

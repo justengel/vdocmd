@@ -14,6 +14,7 @@ To write a .vdocmd document, read the format guide first. A document may start w
 
 - [Cheat sheet](https://vdocmd.com/cheat-sheet.html): every component on one page
 - [Extensions](https://vdocmd.com/extensions.html): vd-chart with all chart kinds
+- Printable samples in docs/samples/printables/: chore chart, weekly schedule, sea otter info sheet, road-trip checklist
 
 ## Optional
 

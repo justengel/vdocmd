@@ -46,11 +46,13 @@ describe('viewer Settings menu', () => {
     const bar = doc.querySelector('.vd-toolbar');
     const menu = doc.getElementById('vd-settings');
     expect(menu).not.toBeNull();
-    for (const id of ['vd-theme', 'vd-mode', 'vd-density', 'vd-fontsize', 'vd-source-setting', 'vd-add-theme', 'vd-about']) {
+    for (const id of ['vd-theme', 'vd-mode', 'vd-density', 'vd-fontsize', 'vd-source-setting', 'vd-add-theme', 'vd-about', 'vd-print-theme']) {
       expect(menu.contains(doc.getElementById(id)), id).toBe(true);
     }
     expect(doc.getElementById('vd-lock')).toBeNull();
     expect(bar.contains(doc.getElementById('vd-open'))).toBe(true);
+    expect(bar.contains(doc.getElementById('vd-print'))).toBe(true);
+    expect([...menu.querySelectorAll('input[name="vd-print-theme"]')].map((i) => i.value)).toEqual(['keep', 'light']);
     expect([...menu.querySelectorAll('input[name="vd-mode"]')].map((i) => i.value)).toEqual(['auto', 'light', 'dark']);
     expect([...menu.querySelectorAll('input[name="vd-density"]')].map((i) => i.value)).toEqual(['compact', 'comfortable', 'spacious']);
   });

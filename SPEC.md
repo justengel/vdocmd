@@ -834,6 +834,8 @@ HR       --- *** ___ are ordinary horizontal rules everywhere
 SPACING  set per component by fmt: callout, details and list blocks compact; one blank
          line before each later child; blank line before and after a table; nesting max 2
 STYLES   front matter --- / styles: /   name: /     Value: class words / ---
+PRINT    optional: front matter print: size letter|a4, orientation portrait|landscape,
+         margins normal|narrow|wide, page-numbers true|false, theme keep|light
          apply: style=name opts a block in; matches whole table cells only, exact, case-sensitive
          style=a,b (later wins); style=name:Column (optional, exact header); values: built-in words only
          inline: [Blocked]{.status}; one-off: [Done]{.badge .green}; cells stay plain
@@ -859,6 +861,7 @@ section   cols=auto|1-4 theme=NAME density=compact|comfortable|spacious style=NA
                                                              scopes theme; style= opts in table cells inside;
                                                              no density= = inherits document/theme/viewer density;
                                                              cols= puts direct children side by side (title spans)
+pagebreak (none)                                             page break: dashed divider on screen, new page on paper
 PHONES   cards and metrics: cols= is a maximum, at most 2 per row; mobile=scroll = one swipeable row;
          section cols= stacks to one column
 ALIASES  ::: note|info|tip|success|warning|danger = callout X; error|critical = callout danger; alert|admonition = callout
@@ -899,6 +902,7 @@ DON'T
 | W403 | Setext heading inside a block | New |
 | W404 | Child block with no titles | New |
 | W502 | A local image referenced by the document (`vdocmd lint`) is not in the document's folder | New |
+| W218 | A `print:` setting can't be read; the default is used | New |
 
 Dropped: W207 (`exclude=`; now plain W202), W210 (unknown metric key; there are no metric keys), W212 (`(…)` hint; the old form is not carried forward).
 
@@ -1016,6 +1020,33 @@ The labels in brackets, such as (rev 4), name the design revision in which a dec
 ## Current open decisions
 
 None.
+
+---
+
+## 15. Printing and PDF
+
+The viewer prints the rendered document. Documents never supply CSS. Optional front matter `print:` names paper setup; the viewer compiles those names to `@page` rules.
+
+```yaml
+---
+print:
+  size: letter          # letter (default) or a4
+  orientation: portrait # portrait (default) or landscape
+  margins: normal       # normal (0.55in), narrow (0.32in) or wide (0.85in)
+  page-numbers: false   # true writes the page number in the bottom margin
+  theme: keep           # keep (default) prints theme colors; light is ink-saver paper
+---
+```
+
+Defaults apply when `print:` is omitted: US Letter, portrait, normal margins, no page numbers, keep theme colors. Invalid keys or values warn W218 and the default is used.
+
+Print colour: the viewer sets `print-color-adjust: exact` so theme backgrounds print. **Settings → Print style** chooses **Keep colors** or **Ink-saver** (light paper). `print.theme: light` selects ink-saver for that document unless the reader overrides it.
+
+`::: pagebreak` (closed with `:::`) is a thin dashed divider on screen and `break-after: page` when printing. Headings stay with the following content. Cards, callouts, figures, tables, steps and Mermaid or chart blocks avoid splitting across pages. Diagrams, SVG, images and wide tables scale to the printable width; tall diagrams are capped so they stay on the page.
+
+The viewer and `/edit` toolbars include **Print / PDF**, which applies the active print settings and opens the browser print dialog (Save as PDF).
+
+Everyday printable samples live in [`docs/samples/printables/`](docs/samples/printables/): a kids' chore chart, a landscape weekly schedule, a sea otter info sheet and a two-page road-trip checklist.
 
 ---
 
@@ -1399,5 +1430,25 @@ Full control; needs one more on-call engineer.
 :::
 
 :::
+```
+<!-- end -->
+
+<!-- sample: pagebreak -->
+```text
+::: pagebreak
+:::
+```
+<!-- end -->
+
+<!-- sample: print-front-matter -->
+```text
+---
+print:
+  size: letter
+  orientation: landscape
+  margins: narrow
+  page-numbers: true
+  theme: keep
+---
 ```
 <!-- end -->

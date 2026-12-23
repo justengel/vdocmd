@@ -186,10 +186,13 @@ The viewer opens `.md` files as well, and any `:::` blocks or spans inside them 
 | Named styles | Styling | `styles:` in front matter maps values to class words. `style=status` on an opener styles whole matching table cells (exact, case-sensitive). `style=a,b` (later wins), `style=status:Status` (one column), `[Blocked]{.status}` inline. |
 | Block-local styles | Styling | A ` ```style ` fence as the first thing in a block: a flat `Value: words` map that applies to that block and wins conflicts |
 | Theme | Styling | Front matter `theme: ocean` (finds `ocean.theme.json` next to the document, then the built-ins) or `theme: ./themes/ocean`. `::: section theme=warm` scopes a theme. |
+| Print | Print | Front matter `print:` with `size`, `orientation`, `margins`, `page-numbers` and `theme` (`keep` or `light`). `::: pagebreak` starts a new printed page. **Print / PDF** in the toolbar prints or saves a PDF. |
 
 :::
 
-Other blocks: `progress` (`- Label: 60%` or `3/5`), `timeline` (`- WHEN: event`), `steps`, `tree` (nested bullets), `details`, `figure`, `section`. The full grammar is in [SPEC.md](SPEC.md) (V1.3); [cheat-sheet.vdocmd](docs/samples/cheat-sheet.vdocmd) shows every component.
+Other blocks: `progress` (`- Label: 60%` or `3/5`), `timeline` (`- WHEN: event`), `steps`, `tree` (nested bullets), `details`, `figure`, `section`, `pagebreak`. The full grammar is in [SPEC.md](SPEC.md) (V1.3); [cheat-sheet.vdocmd](docs/samples/cheat-sheet.vdocmd) shows every component.
+
+Printable samples: [chore chart](docs/samples/printables/chore-chart.vdocmd), [weekly schedule](docs/samples/printables/weekly-schedule.vdocmd), [sea otters](docs/samples/printables/sea-otters.vdocmd), [road trip](docs/samples/printables/road-trip.vdocmd).
 
 ::: details
 ### Removed in V1.3

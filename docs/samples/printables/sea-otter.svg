@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" width="480" height="380" role="img" aria-label="A sea otter floating on its back in kelp, holding a shell on its belly">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfeefb"/>
+      <stop offset="1" stop-color="#7fc4e6"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="4" y="4" width="472" height="372" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect x="4" y="4" width="472" height="372" fill="url(#water)"/>
+    <!-- kelp -->
+    <g fill="#3f8f5a" opacity="0.9">
+      <path d="M40 376 C30 320 62 290 44 240 C30 200 58 170 46 120 C42 100 50 80 48 60 C62 82 56 104 64 126 C76 168 50 196 66 240 C80 286 52 320 62 376 Z"/>
+      <path d="M430 376 C442 330 412 300 430 250 C444 210 416 180 430 140 C438 118 430 96 434 76 C420 98 428 120 420 142 C408 184 434 212 418 256 C404 300 432 330 420 376 Z"/>
+    </g>
+    <g fill="#5aa86f" opacity="0.8">
+      <path d="M72 376 C66 340 88 320 78 286 C70 262 90 244 84 214 C96 236 84 258 92 282 C100 314 80 336 88 376 Z"/>
+      <path d="M404 376 C410 344 390 322 400 292 C408 268 390 250 396 222 C384 244 396 264 388 288 C380 318 398 340 392 376 Z"/>
+    </g>
+    <!-- bubbles -->
+    <g fill="#ffffff" opacity="0.6">
+      <circle cx="120" cy="70" r="7"/><circle cx="138" cy="48" r="4"/><circle cx="360" cy="60" r="6"/><circle cx="376" cy="40" r="3.5"/>
+    </g>
+    <!-- body -->
+    <ellipse cx="240" cy="262" rx="150" ry="62" fill="#7a5236"/>
+    <ellipse cx="240" cy="270" rx="104" ry="44" fill="#a6764f"/>
+    <!-- flippers / feet -->
+    <ellipse cx="372" cy="300" rx="40" ry="14" transform="rotate(18 372 300)" fill="#5a3a24"/>
+    <ellipse cx="404" cy="312" rx="34" ry="11" transform="rotate(22 404 312)" fill="#5a3a24"/>
+    <!-- arms holding shell -->
+    <path d="M180 226 C196 206 216 206 228 222 L222 246 C206 236 192 240 182 250 Z" fill="#6b472e"/>
+    <path d="M300 226 C284 206 264 206 252 222 L258 246 C274 236 288 240 298 250 Z" fill="#6b472e"/>
+    <!-- shell -->
+    <path d="M222 222 C226 204 254 204 258 222 C252 236 228 236 222 222 Z" fill="#f2e6cf" stroke="#b89a6c" stroke-width="2"/>
+    <path d="M230 212 L233 230 M240 208 L240 232 M250 212 L247 230" stroke="#b89a6c" stroke-width="1.5"/>
+    <!-- head -->
+    <circle cx="128" cy="206" r="54" fill="#7a5236"/>
+    <circle cx="90" cy="168" r="14" fill="#6b472e"/>
+    <circle cx="166" cy="162" r="14" fill="#6b472e"/>
+    <circle cx="90" cy="168" r="7" fill="#a6764f"/>
+    <circle cx="166" cy="162" r="7" fill="#a6764f"/>
+    <!-- face -->
+    <ellipse cx="128" cy="222" rx="36" ry="28" fill="#d9c3a5"/>
+    <circle cx="108" cy="196" r="7" fill="#1f1a17"/>
+    <circle cx="148" cy="196" r="7" fill="#1f1a17"/>
+    <circle cx="110" cy="194" r="2.3" fill="#fff"/>
+    <circle cx="150" cy="194" r="2.3" fill="#fff"/>
+    <ellipse cx="128" cy="218" rx="9" ry="6.5" fill="#2b211b"/>
+    <path d="M128 224 L128 232 M128 232 C122 238 114 236 112 230 M128 232 C134 238 142 236 144 230" fill="none" stroke="#2b211b" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- whiskers -->
+    <g stroke="#f4ecdf" stroke-width="1.6" stroke-linecap="round" opacity="0.9">
+      <path d="M104 222 L66 214 M104 228 L64 230 M106 234 L70 246"/>
+      <path d="M152 222 L190 214 M152 228 L192 230 M150 234 L186 246"/>
+    </g>
+    <!-- waves -->
+    <path d="M4 312 C40 300 76 324 112 312 C148 300 184 324 220 312 C256 300 292 324 328 312 C364 300 400 324 436 312 C452 307 466 310 476 312 L476 376 L4 376 Z" fill="#4f9fd0" opacity="0.55"/>
+    <path d="M4 340 C40 330 76 350 112 340 C148 330 184 350 220 340 C256 330 292 350 328 340 C364 330 400 350 436 340 C452 336 466 338 476 340 L476 376 L4 376 Z" fill="#2f7fb3" opacity="0.6"/>
+  </g>
+  <rect x="4" y="4" width="472" height="372" rx="18" fill="none" stroke="#2f6f8f" stroke-width="3"/>
+</svg>

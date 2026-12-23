@@ -99,6 +99,7 @@ export const BLOCKS = {
     density: { type: 'enum', values: ['compact', 'comfortable', 'spacious'], default: null },
     style: STYLE,
   },
+  pagebreak: {},
 };
 
 // Every option key known to any block, plus the implicit first key `block`.

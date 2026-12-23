@@ -420,4 +420,24 @@ Full control; needs one more on-call engineer.
 
 Kinds: bar, line, area, scatter, stacked, pie. y= takes one or more columns; the block gets a small Show table / Show chart button in its top-right corner unless you write table=false.
 
+## Print
+
+Optional front matter `print:` sets `size` (`letter` or `a4`), `orientation`, `margins`, `page-numbers` and `theme` (`keep` or `light`). The viewer **Print / PDF** button prints or saves a PDF.
+
+```text
+---
+print:
+  size: letter
+  orientation: landscape
+  margins: narrow
+  page-numbers: true
+  theme: keep
+---
+```
+
+A page break:
+
+::: pagebreak
+:::
+
 [^1]: Measured over the last 30 days on the production primary.

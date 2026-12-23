@@ -17,6 +17,7 @@
   <span class="vd-spacer"></span>
   <button type="button" class="vd-btn" id="vd-open" title="Open a .vdocmd or .md file from this computer">+ Open</button>
   <button type="button" class="vd-btn vd-share" id="vd-share" aria-haspopup="dialog" aria-controls="vd-share-dialog" aria-label="Share" title="Share a link to this document"><svg class="vd-share-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 1.5v8M5 4.5l3-3 3 3M3.5 7.5v6h9v-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vd-share-label">Share</span></button>
+  <button type="button" class="vd-btn" id="vd-print" title="Print or save as PDF">Print / PDF</button>
   <input type="file" id="vd-file" accept=".vdocmd,.md,.markdown,.json,text/markdown,text/plain" multiple hidden>
   <input type="file" id="vd-theme-file" accept=".json,application/json" multiple hidden>
   <button type="button" class="vd-btn" id="vd-view-source" aria-pressed="false" title="Show the plain .vdocmd text of this page" hidden>View source</button>
@@ -69,6 +70,13 @@
           <label><input type="radio" name="vd-fontsize" value="small"><span>Small</span></label>
           <label><input type="radio" name="vd-fontsize" value="medium" checked><span>Medium</span></label>
           <label><input type="radio" name="vd-fontsize" value="large"><span>Large</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="vd-set-group">
+        <legend>Print style</legend>
+        <div class="vd-seg" id="vd-print-theme">
+          <label><input type="radio" name="vd-print-theme" value="keep" checked><span>Keep colors</span></label>
+          <label><input type="radio" name="vd-print-theme" value="light"><span>Ink-saver</span></label>
         </div>
       </fieldset>
       <label class="vd-switch vd-set-row"><input type="checkbox" id="vd-source-setting"><span>Show source toggles</span></label>

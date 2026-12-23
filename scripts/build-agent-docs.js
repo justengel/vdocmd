@@ -39,6 +39,7 @@ export function llmsTxt() {
     '',
     '- [Cheat sheet](' + SITE_URL + 'cheat-sheet.html): every component on one page',
     '- [Extensions](' + SITE_URL + 'extensions.html): vd-chart with all chart kinds',
+    '- Printable samples in docs/samples/printables/: chore chart, weekly schedule, sea otter info sheet, road-trip checklist',
     '',
     '## Optional',
     '',

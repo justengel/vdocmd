@@ -76,9 +76,10 @@ function resolveSanitizer(s) {
 //   lines) to ::: blocks, their children and top-level Markdown chunks, and
 //   data-vd-section to top-level headings. Off by default, so CLI output and
 //   golden HTML are unchanged; the viewer turns it on for its source toggles.
-// Returns { html, warnings, theme, themes, css }: theme is the document's theme
+// Returns { html, warnings, theme, themes, css, print }: theme is the document's theme
 // reference, themes the resolved references ({ ref, id, origin, classes }),
-// css the compiled CSS of the file themes used (validated tokens only).
+// css the compiled CSS of the file themes used (validated tokens only),
+// print the resolved print: front matter (defaults when omitted).
 export function render(src, opts = {}) {
   if (!md) md = createMarkdown();
   const sanitize = resolveSanitizer(opts.sanitize);
@@ -92,6 +93,7 @@ export function render(src, opts = {}) {
     theme: sc ? sc.theme : null,
     themes: sc ? sc.themes.map((r) => ({ ref: r.ref, id: r.id, origin: r.origin, classes: r.theme ? Object.keys(r.theme.classes) : [] })) : [],
     css: sc ? sc.themeCss : '',
+    print: sc && sc.frontMatter && sc.frontMatter.print ? sc.frontMatter.print : { size: 'letter', orientation: 'portrait', margins: 'normal', pageNumbers: false, theme: 'keep' },
     extensions: sc ? extensionBlocks(tokens, env, sanitize) : [],
   };
 }

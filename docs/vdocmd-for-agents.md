@@ -255,6 +255,16 @@ Right column.
 :::
 ~~~
 
+### pagebreak
+
+A page break for printing. On screen it is a thin dashed divider; on paper the next content starts on a new page.
+
+
+~~~text
+::: pagebreak
+:::
+~~~
+
 Aliases: note = callout note; info = callout info; tip = callout tip; success = callout success; warning = callout warning; danger = callout danger; error = callout danger; critical = callout danger; alert = callout; admonition = callout.
 
 ## Hidden header
@@ -271,6 +281,7 @@ Optional YAML between --- lines at the top (after the hidden header, if any). It
 
 - theme: a theme name or ./relative path
 - styles: named table-cell styles (see style=)
+- print: optional print setup: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light
 
 ~~~text
 ---
@@ -278,6 +289,12 @@ theme: slate
 styles:
   status:
     Done: badge green
+print:
+  size: letter
+  orientation: portrait
+  margins: normal
+  page-numbers: false
+  theme: keep
 ---
 ~~~
 
@@ -397,6 +414,7 @@ Theme files may also set `callout-style` (`stripe`, `outline` or `soft`) and a `
 - W215: A style value matches no table cell (often a typo). Fix: fix the value so it matches a table cell exactly (case-sensitive).
 - W216: A span names a style that has no entry for that text. Fix: add an entry for that text to the style, or use another style.
 - W217: Theme not found or not allowed; the default theme is used. Fix: use a built-in theme name or a ./NAME.theme.json next to the document.
+- W218: A print: setting can't be read (bad YAML, unknown key or invalid value); the default is used. Fix: use print: size letter|a4, orientation portrait|landscape, margins normal|narrow|wide, page-numbers true|false, theme keep|light.
 - W301: Blocks nested more than 2 levels deep. Fix: flatten the nesting to at most 2 levels.
 - W302: +++ is only a title or child marker on the first body line or in child blocks. Fix: only use +++ on the first body line or in cards, tabs, compare and board.
 - W303: "--- Label" is not a child marker; write "+++ Label". Fix: write "+++ Label" instead of "--- Label".

@@ -140,7 +140,7 @@ function closerExcess(lines, skip) {
 }
 
 // Standard front matter: `---` on line 1 and a closing `---` or `...` line.
-// `theme:` and `styles:` are read by readFrontMatter (src/styles.js).
+// `theme:`, `styles:` and `print:` are read by readFrontMatter (src/styles.js).
 function frontMatter(lines, start = 0) {
   if (lines.length <= start || lines[start].trimEnd() !== '---') return null;
   for (let i = start + 1; i < lines.length; i++) {
@@ -151,7 +151,7 @@ function frontMatter(lines, start = 0) {
       // prose is not hidden (T4).
       const yamlish = (l) => l.trim() === '' || /^\s*#/.test(l) || /^[ \t]+\S/.test(l) || /^- /.test(l) || /^[\w"'][^:]*:([ \t]|$)/.test(l);
       if (!body.every(yamlish)) return null;
-      return { start, end: i + 1, lines: body, theme: null, styles: new Map() };
+      return { start, end: i + 1, lines: body, theme: null, styles: new Map(), print: null };
     }
   }
   return null;
@@ -406,6 +406,8 @@ function walkOwn(b, lines, info, visit) {
 
 function analyze(b, lines, info, warn) {
   if (!b.known || b.overNested) return;
+  // A page break has no title: leftover body lines stay content after the divider.
+  if (b.type === 'pagebreak') return;
   const own = []; // { i, li } top-level non-blank own lines
   const setext = [];
   walkOwn(b, lines, info, (i, li, top, prevPara) => {

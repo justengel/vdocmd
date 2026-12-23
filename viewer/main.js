@@ -17,6 +17,7 @@ import { describeFormat, describeMarkdown } from '../src/describe.js';
 import { initPwa, siblingReferences } from './pwa.js';
 import { initAutoHideToolbar } from './toolbar.js';
 import { BUILTIN_THEMES } from '../src/themes.js';
+import { defaultPrint, pageCss, PRINT_THEMES } from '../src/print.js';
 
 // Operator settings fixed in the page's <head> by the build (§8 of the V2
 // proposal): a document or a URL can't change them.
@@ -32,6 +33,7 @@ const LS_DENSITY = 'vdocmd:density'; // compact | comfortable | spacious
 const LS_FONT = 'vdocmd:font-size'; // small | medium | large
 const LS_FILE_THEMES = 'vdocmd:themes';
 const LS_SOURCE = 'vdocmd:source-toggles';
+const LS_PRINT_THEME = 'vdocmd:print-theme'; // keep | light; unset = follow the document
 const BARE_THEME_RE = /^[a-z0-9][\w-]*$/;
 
 const sanitize = makeSanitizer(DOMPurify);
@@ -60,6 +62,7 @@ const state = {
   // names in fileThemes that came from this browser's storage (imported)
   storedThemeNames: new Set(),
   docCss: '',
+  docPrint: defaultPrint(),
 };
 
 // ---------------------------------------------------------------------------
@@ -1332,7 +1335,9 @@ export function showDocument(src, name, origin = 'viewer') {
   // theme: default (or no theme) does not pick a theme, so Auto follows the system
   state.docPicked = !!state.docTheme && !['default'].includes(String(res.theme || '').toLowerCase());
   state.docCss = res.css || '';
+  state.docPrint = res.print || defaultPrint();
   refreshThemeCss();
+  applyPrintSettings();
   const doc = $('#vd-doc');
   doc.innerHTML = res.html;
   resolveRelativeUrls(doc, state.context.bases);
@@ -2108,6 +2113,60 @@ function applyFontSize() {
   setRadio('vd-fontsize', v);
 }
 
+function readerPrintTheme() {
+  const v = lsGet(LS_PRINT_THEME);
+  return PRINT_THEMES.includes(v) ? v : null;
+}
+
+function resolvedPrintTheme() {
+  return readerPrintTheme() || (state.docPrint && state.docPrint.theme) || 'keep';
+}
+
+function applyPrintSettings() {
+  const html = document.documentElement;
+  const p = state.docPrint || defaultPrint();
+  html.setAttribute('data-vd-print-size', p.size);
+  html.setAttribute('data-vd-print-orientation', p.orientation);
+  html.setAttribute('data-vd-print-margins', p.margins);
+  html.setAttribute('data-vd-print-pages', p.pageNumbers ? 'true' : 'false');
+  const theme = resolvedPrintTheme();
+  html.setAttribute('data-vd-print-theme', theme);
+  setRadio('vd-print-theme', theme);
+  let tag = document.getElementById('vd-print-page');
+  if (!tag) {
+    tag = document.createElement('style');
+    tag.id = 'vd-print-page';
+    document.head.appendChild(tag);
+  }
+  tag.textContent = pageCss(p);
+}
+
+async function printDocument() {
+  applyPrintSettings();
+  const doc = $('#vd-doc');
+  if (doc && !doc.hidden && $$('pre.mermaid, figure.vd-mermaid', doc).length) {
+    try { await renderMermaid(doc); } catch { /* print the fallback */ }
+  }
+  window.print();
+}
+
+function initPrint() {
+  applyPrintSettings();
+  const btn = $('#vd-print');
+  if (btn) btn.addEventListener('click', () => { printDocument(); });
+  onRadio('vd-print-theme', (v) => {
+    lsSet(LS_PRINT_THEME, PRINT_THEMES.includes(v) ? v : null);
+    applyPrintSettings();
+  });
+  window.addEventListener('beforeprint', () => {
+    applyPrintSettings();
+    document.documentElement.setAttribute('data-vd-printing', 'true');
+  });
+  window.addEventListener('afterprint', () => {
+    document.documentElement.removeAttribute('data-vd-printing');
+  });
+}
+
 function initToolbar() {
   const sel = $('#vd-theme');
   sel.value = userTheme() || '';
@@ -2343,6 +2402,7 @@ async function boot() {
   refreshThemeOptions();
   refreshThemeCss();
   initToolbar();
+  initPrint();
   initDemoSource();
   initSettings();
   initExtensionSettings();
