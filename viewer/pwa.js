@@ -115,13 +115,7 @@ export function initPwa({ showFile, lsGet, lsSet, doc = document, win = window }
   if ('serviceWorker' in win.navigator) {
     const link = doc.querySelector('link[rel="manifest"]');
     let swUrl = 'sw.js';
-    try {
-      const manifestUrl = new URL(link.getAttribute('href'), win.location.href);
-      // The opt-in file app lives in /app/; the service worker stays at the site root.
-      swUrl = /\/app\/manifest\.webmanifest$/.test(manifestUrl.pathname)
-        ? new URL('../sw.js', manifestUrl).href
-        : new URL('sw.js', manifestUrl).href;
-    } catch { /* relative */ }
+    try { swUrl = new URL('sw.js', new URL(link.getAttribute('href'), win.location.href)).href; } catch { /* relative */ }
     win.addEventListener('load', () => { win.navigator.serviceWorker.register(swUrl).catch(() => {}); });
   }
 
@@ -211,34 +205,25 @@ export function initPwa({ showFile, lsGet, lsSet, doc = document, win = window }
     return h && h.kind === 'file' && h.name === name ? h : null;
   }
 
-  // Optional file-app install page: the prompt runs only when the reader clicks Install.
-  const appInstall = doc.getElementById('vd-app-install');
-  let appPrompt = null;
-  if (appInstall) {
-    const status = doc.getElementById('vd-app-install-status');
-    win.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      appPrompt = e;
-      if (status) status.textContent = 'This browser can install the app from the button below.';
-    });
-    appInstall.addEventListener('click', async () => {
-      if (!appPrompt) {
-        if (status) status.textContent = 'This browser did not offer an install button. Use the browser menu: Install app, or Apps > Install this site as an app.';
-        return;
-      }
-      try { appPrompt.prompt(); await appPrompt.userChoice; } catch { /* dismissed */ }
-      appPrompt = null;
-    });
-  }
-
-  // install hint
+  // install hint and Settings > Install app. The browser prompt runs only on click.
   let deferred = null;
   const hint = doc.getElementById('vd-install-hint');
+  const installApp = doc.getElementById('vd-install-app');
   win.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferred = e;
-    if (!hint || appInstall || isStandalone(win) || lsGet(LS_INSTALL_DISMISSED)) return;
+    if (!hint || isStandalone(win) || lsGet(LS_INSTALL_DISMISSED)) return;
     hint.hidden = false;
+  });
+  if (installApp) installApp.addEventListener('click', async () => {
+    const settings = doc.getElementById('vd-settings');
+    if (settings) settings.open = false;
+    if (!deferred) {
+      showNotice('This browser did not offer an install prompt. Use the browser menu: Install app, or Apps > Install this site as an app.');
+      return;
+    }
+    try { deferred.prompt(); await deferred.userChoice; } catch { /* dismissed */ }
+    deferred = null;
   });
   win.addEventListener('appinstalled', () => { deferred = null; markInstalled(); });
   if (hint) {

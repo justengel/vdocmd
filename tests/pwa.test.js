@@ -1,6 +1,6 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,23 +40,15 @@ describe('hosted web app manifest', () => {
     expect(m.display).toBe('standalone');
     expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);
   });
-  it('does not register file handlers on the regular site install', () => {
-    expect(manifest().file_handlers).toBeUndefined();
-    expect(manifest().launch_handler).toBeUndefined();
-  });
-  it('registers .md and .vdocmd only on the opt-in app manifest', () => {
-    const app = JSON.parse(readFileSync(join(dist, 'app/manifest.webmanifest'), 'utf8'));
-    expect(app.id).toBe('./');
-    expect(app.scope).toBe('./');
-    expect(app.file_handlers).toEqual([{
-      action: './',
+  it('registers .md, .markdown and .vdocmd on the main manifest', () => {
+    expect(manifest().file_handlers).toEqual([{
+      action: './vdocmd-viewer.html',
       accept: { 'text/markdown': ['.md', '.markdown'], 'text/x-vdocmd': ['.vdocmd'] },
     }]);
-    expect(app.launch_handler.client_mode).toBe('navigate-new');
-    const html = readFileSync(join(dist, 'app/index.html'), 'utf8');
-    expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
-    expect(html).toContain('id="vd-app-install"');
-    expect(html).toContain('does <strong>not</strong> become the default');
+    expect(manifest().launch_handler.client_mode).toBe('navigate-new');
+    expect(existsSync(join(dist, 'app/manifest.webmanifest'))).toBe(false);
+    expect(existsSync(join(dist, 'app/index.html'))).toBe(false);
+    expect(existsSync(join(root, 'pages/app-manifest.webmanifest'))).toBe(false);
   });
   it('ships 192 and 512 icons, including maskable', () => {
     const icons = manifest().icons;
@@ -77,6 +69,9 @@ describe('hosted web app manifest', () => {
     expect(readFileSync(join(dist, 'index.html'), 'utf8')).toContain('<link rel="manifest" href="manifest.webmanifest">');
     expect(html).toContain('+ Open');
     expect(html).toContain('id="vd-install-hint"');
+    expect(html).toContain('id="vd-install-app"');
+    expect(html).toContain('>Install app</button>');
+    expect(html).not.toContain('Install as .md app');
   });
   it('is not added to the single-file viewer', async () => {
     const out = await buildViewer({ quiet: true, write: false });
@@ -142,8 +137,6 @@ describe('hosted service worker', () => {
     const [name] = [...sw.stores.keys()];
     const keys = [...sw.stores.get(name).keys()].map((u) => new URL(u).pathname.slice(1)).sort();
     expect(keys).toEqual([
-      'app/index.html',
-      'app/manifest.webmanifest',
       'ext/vdocmd-ext-vd-chart.js',
       'icons/icon-192.png',
       'icons/icon-512.png',
@@ -197,9 +190,9 @@ describe('hosted service worker', () => {
   });
 });
 
-describe('opt-in app page', () => {
+describe('main viewer launch', () => {
   it('renders a file delivered through launchQueue and does not prompt to install on load', async () => {
-    const html = readFileSync(join(dist, 'app/index.html'), 'utf8');
+    const html = readFileSync(join(dist, 'vdocmd-viewer.html'), 'utf8');
     let consumer = null;
     let prompted = 0;
     const errors = [];
@@ -208,7 +201,7 @@ describe('opt-in app page', () => {
     const dom = new JSDOM(html, {
       runScripts: 'dangerously',
       pretendToBeVisual: true,
-      url: 'https://vdocmd.com/app/',
+      url: 'https://vdocmd.com/vdocmd-viewer.html',
       virtualConsole: vc,
       beforeParse(win) {
         win.launchQueue = { setConsumer(fn) { consumer = fn; } };

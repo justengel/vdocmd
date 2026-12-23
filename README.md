@@ -85,7 +85,7 @@ Printable examples: [chore chart](docs/samples/printables/chore-chart.vdocmd), [
 
 Remote-image demo: [remote-images.vdocmd](docs/samples/unsafe-gate/remote-images.vdocmd).
 
-Optional file app: [Install as a .md app](https://vdocmd.com/app/). The regular site install does not register file handlers. Installing the optional app adds vdoc Markdown to Open with for .md and .vdocmd; it becomes the default only if you choose it in the operating system.
+Installing the site app adds vdoc Markdown to **Open with** for `.md` and `.vdocmd`. It becomes the default only if you choose it. File handling can be turned off in the browser's app settings.
 
 **Full docs:** [README.vdocmd in the vdoc Markdown viewer](https://vdocmd.com/?src=github.com/justengel/vdocmd/blob/main/README.vdocmd) has the complete interactive documentation: syntax reference, offline opener, developer CLI, extensions, security model and development.
 
