@@ -1,12 +1,12 @@
 // Every docs/samples document that declares a theme applies it on screen and in print.
 import { describe, it, expect } from 'vitest';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
-import { renderToTemp } from '../src/open-node.js';
+import { buildDocumentPage } from '../scripts/build-viewer.js';
 import { scan } from '../src/index.js';
 import { builtinThemeName } from '../src/themes.js';
 
@@ -70,12 +70,16 @@ const THEME_BG = {
 };
 
 async function openSample(file) {
-  const html = await renderToTemp(file);
-  const port = await freePort();
+  // Keep this page off the shared vdocmd-open output path. Other tests rewrite
+  // those files; a concurrent truncate leaves the shell default theme "clean"
+  // and never sets data-vd-ready.
   const dir = mkdtempSync(join(tmpdir(), 'vdocmd-theme-'));
+  const html = join(dir, 'page.html');
+  writeFileSync(html, await buildDocumentPage(file, { local: true }));
+  const port = await freePort();
   const chrome = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run',
-    `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank',
+    `--remote-debugging-port=${port}`, `--user-data-dir=${join(dir, 'chrome')}`, 'about:blank',
   ], { stdio: 'ignore' });
   const version = await waitJson(`http://127.0.0.1:${port}/json/version`);
   const ws = new WebSocket(version.webSocketDebuggerUrl);
@@ -100,10 +104,16 @@ async function openSample(file) {
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Runtime.enable', {}, sessionId);
   const started = Date.now();
+  let booted = false;
   while (Date.now() - started < 20000) {
     const ready = await send('Runtime.evaluate', { expression: 'document.documentElement.getAttribute("data-vd-ready")', returnByValue: true }, sessionId);
-    if (ready.result && ready.result.value === 'true') break;
+    if (ready.result && ready.result.value === 'true') { booted = true; break; }
     await new Promise((r) => setTimeout(r, 150));
+  }
+  if (!booted) {
+    try { ws.close(); } catch { /* already closed */ }
+    chrome.kill('SIGKILL');
+    throw new Error('viewer did not finish loading ' + file);
   }
   const read = async (media) => {
     await send('Emulation.setEmulatedMedia', { media }, sessionId);
